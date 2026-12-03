@@ -43,13 +43,13 @@ motto:     "Don't play. Manage your games."
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/card-battler-bot.svg" width="48%" alt="Card Battler Bot" /></a>
+  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/wwe-supercard-bot.svg" width="48%" alt="WWE SuperCard Bot" /></a>
   <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/base-builder-bot.svg" width="48%" alt="Base Builder Manager" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/shellshock-live-bot.svg" width="48%" alt="Artillery Game Bot" /></a>
-  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/mmo-farming-bot.svg" width="48%" alt="MMO Farming Bot" /></a>
+  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/shellshock-live-bot.svg" width="48%" alt="ShellShock Live Bot" /></a>
+  <a href="https://github.com/Sunerhegy?tab=repositories"><img src="./assets/cards/wizard101-bot.svg" width="48%" alt="Wizard101 Bot" /></a>
 </p>
 
 <sub>0 of 6 projects public · cards rebuild automatically from each repo · ⭐ star or follow to catch the releases</sub>

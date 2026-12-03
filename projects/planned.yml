@@ -53,11 +53,11 @@ projects:
     status: active
     order: 2
 
-  - slug: card-battler-bot
-    name: Card Battler Bot
+  - slug: wwe-supercard-bot
+    name: WWE SuperCard Bot
     category: game-automation
     emoji: "🃏"
-    tagline: Runs quests, events and leagues of a card battler end-to-end.
+    tagline: Runs quests, events and leagues of WWE SuperCard end-to-end.
     highlights:
       - 17 game modes and helpers, strict priority planner
       - Raw touch events over one persistent ADB shell
@@ -80,10 +80,10 @@ projects:
     order: 4
 
   - slug: shellshock-live-bot
-    name: Artillery Game Bot
+    name: ShellShock Live Bot
     category: game-automation
     emoji: "🎯"
-    tagline: Physics-based aiming for an artillery shooter, tuned for max XP per hour.
+    tagline: Physics-based aiming for ShellShock Live, tuned for max XP per hour.
     highlights:
       - Trajectory solver with gravity, wind and wall bounces
       - Database of all 352 weapons, re-calibrated every shot
@@ -92,13 +92,13 @@ projects:
     status: active
     order: 5
 
-  - slug: mmo-farming-bot
-    name: MMO Farming Bot
+  - slug: wizard101-bot
+    name: Wizard101 Bot
     category: game-automation
     emoji: "🧙"
-    tagline: Experimental farming bot for a fantasy MMO, built on open-source tooling.
+    tagline: Experimental gold-farming bot for Wizard101, built on Deimos.
     highlights:
-      - Built on top of an open-source GPL toolkit
+      - Built on the open-source Deimos toolkit (GPL-3.0)
       - Gold only – never touches premium currency
       - Plugs into the Bot Control Center
     tech: [python]

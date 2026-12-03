@@ -235,8 +235,147 @@ def terminal() -> str:
 """
 
 
+# --------------------------------------------------------------------------- diagrams
+DIAG_DEFS = """
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ee8ff"/><stop offset="0.5" stop-color="#2f81f7"/><stop offset="1" stop-color="#a371f7"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#58a6ff"/>
+    </marker>
+    <filter id="pglow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="ddots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#58a6ff" fill-opacity="0.13"/></pattern>"""
+
+
+def _box(x, y, w, h, icon, title, sub, cls="", fill="#0d1117", stroke="url(#edge)"):
+    cx = x + w / 2
+    sub_lines = sub.split("\n")
+    has_icon = bool(icon)
+    ty = y + (h / 2) - (len(sub_lines) * 7) + (10 if has_icon else 4)
+    out = [f'<g class="{cls}">',
+           f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>']
+    if has_icon:
+        out.append(f'<text x="{cx}" y="{ty - 22}" text-anchor="middle" font-size="22">{icon}</text>')
+    out.append(f'<text x="{cx}" y="{ty}" text-anchor="middle" font-family="{SANS}" font-size="15" font-weight="700" fill="#f0f6fc">{escape(title)}</text>')
+    for k, line in enumerate(sub_lines):
+        out.append(f'<text x="{cx}" y="{ty + 18 + k * 15}" text-anchor="middle" font-family="{SANS}" font-size="12" fill="#8b949e">{escape(line)}</text>')
+    out.append("</g>")
+    return "".join(out)
+
+
+def _pulse(path, dur, begin=0.0, color="#3ee8ff", r=4):
+    return (f'<circle r="{r}" fill="{color}" filter="url(#pglow)" opacity="0">'
+            f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>'
+            f'<animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" path="{path}"/></circle>')
+
+
+def _frame(W, H, body, label, css=""):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(label)}">
+  <title>{escape(label)}</title>
+  <defs>{DIAG_DEFS}
+    <clipPath id="frame"><rect width="{W}" height="{H}" rx="18"/></clipPath>
+  </defs>
+  <style>{css}</style>
+  <g clip-path="url(#frame)">
+    <rect width="{W}" height="{H}" fill="#0b0f17"/><rect width="{W}" height="{H}" fill="url(#ddots)"/>
+    {body}
+  </g>
+  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17" fill="none" stroke="url(#edge)" stroke-opacity="0.45" stroke-width="1.5"/>
+</svg>
+"""
+
+
+def pipeline() -> str:
+    W, H = 1000, 208
+    steps = [("📸", "Capture", "screen"), ("👁️", "Detect", "YOLO · templates"), ("🔤", "Read", "OCR"),
+             ("🧩", "Decide", "rules · bandits"), ("👆", "Act", "ADB taps"), ("📈", "Learn", "stats per move")]
+    bw, bh, gap, x0, y0 = 128, 104, 39, 18, 28
+    period = 0.8 * len(steps)
+    body, css = [], [
+        f".st rect {{ animation: act {period}s infinite; }}"
+        f" @keyframes act {{ 0%,15% {{ fill:#16233a; stroke-width:3 }} 17%,100% {{ fill:#0d1117; stroke-width:1.8 }} }}"
+    ]
+    for i, (ic, t, s) in enumerate(steps):
+        x = x0 + i * (bw + gap)
+        css.append(f".s{i} rect {{ animation-delay: {i * 0.8}s }}")
+        body.append(_box(x, y0, bw, bh, ic, t, s, cls=f"st s{i}",
+                         stroke="#a371f7" if i == len(steps) - 1 else "url(#edge)"))
+        if i < len(steps) - 1:
+            ax = x + bw
+            body.append(f'<line x1="{ax + 4}" y1="{y0 + bh / 2}" x2="{ax + gap - 6}" y2="{y0 + bh / 2}" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrow)"/>')
+    first_c = x0 + bw / 2
+    last_c = x0 + (len(steps) - 1) * (bw + gap) + bw / 2
+    ly = y0 + bh + 48
+    loop = f"M{last_c} {y0 + bh + 4} V{ly} H{first_c} V{y0 + bh + 8}"
+    body.append(f'<path d="{loop}" fill="none" stroke="#a371f7" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>')
+    body.append(f'<rect x="{W / 2 - 62}" y="{ly - 12}" width="124" height="24" rx="12" fill="#0b0f17"/>')
+    body.append(f'<text x="{W / 2}" y="{ly + 4}" text-anchor="middle" font-family="{SANS}" font-size="12" font-weight="700" letter-spacing="1.5" fill="#d2a8ff">NEXT MATCH</text>')
+    body.append(_pulse(loop, 2.4, 0, "#d2a8ff"))
+    return _frame(W, H, "".join(body), "How a bot thinks: capture, detect, read, decide, act, learn", " ".join(css))
+
+
+def architecture() -> str:
+    W, H = 1000, 450
+    body = []
+    # nodes
+    vault = (28, 180, 170, 92)
+    hub = (282, 158, 210, 136)
+    dog = (282, 24, 210, 84)
+    phone = (282, 346, 210, 80)
+    bots = [("🧠", "Auto-Battler AI"), ("🃏", "Card Battler Bot"), ("🏰", "Base Builder"), ("🎯", "Artillery Bot")]
+    bx, bw, bh = 572, 196, 62
+    bys = [50, 140, 230, 320]
+    emu = (830, 92, 146, 150)
+    desk = (830, 306, 146, 104)
+
+    def right(b): return (b[0] + b[2], b[1] + b[3] / 2)
+    def left(b): return (b[0], b[1] + b[3] / 2)
+
+    paths = []
+    v1, h1 = right(vault), left(hub)
+    paths.append(f"M{v1[0]} {v1[1]} H{h1[0]}")
+    hr = right(hub)
+    for y in bys:
+        cy = y + bh / 2
+        paths.append(f"M{hr[0]} {hr[1]} C{hr[0] + 45} {hr[1]} {bx - 45} {cy} {bx} {cy}")
+    el = left(emu)
+    for y in bys[:3]:
+        cy = y + bh / 2
+        paths.append(f"M{bx + bw} {cy} C{bx + bw + 30} {cy} {el[0] - 30} {el[1]} {el[0]} {el[1]}")
+    dl = left(desk)
+    paths.append(f"M{bx + bw} {bys[3] + bh / 2} C{bx + bw + 30} {bys[3] + bh / 2} {dl[0] - 30} {dl[1]} {dl[0]} {dl[1]}")
+    hb = (hub[0] + hub[2] / 2, hub[1] + hub[3])
+    paths.append(f"M{hb[0]} {hb[1]} V{phone[1]}")
+    for p in paths:
+        body.append(f'<path d="{p}" fill="none" stroke="#2f81f7" stroke-opacity="0.55" stroke-width="2" marker-end="url(#arrow)"/>')
+    dogp = f"M{dog[0] + dog[2] / 2} {dog[1] + dog[3]} V{hub[1]}"
+    body.append(f'<path d="{dogp}" fill="none" stroke="#a371f7" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow)"/>')
+    body.append(f'<text x="{dog[0] + dog[2] / 2 + 10}" y="{(dog[1] + dog[3] + hub[1]) / 2 + 4}" font-family="{SANS}" font-size="11" font-weight="700" letter-spacing="1.2" fill="#d2a8ff">SUPERVISES</text>')
+
+    # pulses
+    for k, p in enumerate(paths):
+        body.append(_pulse(p, 1.8, round(k * 0.22, 2), "#3ee8ff" if k < 5 else "#58a6ff", 3.5))
+    body.append(_pulse(dogp, 1.6, 0.4, "#d2a8ff", 3.5))
+
+    body.append(_box(*vault, "📚", "Obsidian vault", "games · accounts\npresets · flows"))
+    body.append(_box(*hub, "🖥️", "Control Center", "Electron · React\nWebSocket hub", fill="#10213f", stroke="#58a6ff"))
+    body.append(_box(*dog, "🤖", "Watchdog", "local LLM · Ollama", stroke="#a371f7"))
+    body.append(_box(*phone, "📲", "Phone", "hourly ntfy reports"))
+    for (ic, t), y in zip(bots, bys):
+        body.append(f'<g><rect x="{bx}" y="{y}" width="{bw}" height="{bh}" rx="14" fill="#1a1433" stroke="#a371f7" stroke-width="1.8"/>'
+                    f'<text x="{bx + 22}" y="{y + bh / 2 + 8}" font-size="22">{ic}</text>'
+                    f'<text x="{bx + 58}" y="{y + bh / 2 + 5}" font-family="{SANS}" font-size="15" font-weight="700" fill="#f0f6fc">{escape(t)}</text></g>')
+    body.append(_box(*emu, "📱", "Android", "emulators\nvia ADB"))
+    body.append(_box(*desk, "🖱️", "Desktop game", "screen capture"))
+    return _frame(W, H, "".join(body), "Architecture of the bot fleet")
+
+
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     (ASSETS / "hero.svg").write_text(hero(), encoding="utf-8", newline="\n")
     (ASSETS / "terminal.svg").write_text(terminal(), encoding="utf-8", newline="\n")
+    (ASSETS / "pipeline.svg").write_text(pipeline(), encoding="utf-8", newline="\n")
+    (ASSETS / "architecture.svg").write_text(architecture(), encoding="utf-8", newline="\n")
     print("ok:", *(p.name for p in ASSETS.glob("*.svg")))

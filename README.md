@@ -49,46 +49,20 @@ motto:     "Don't play. Manage your games."
 
 ## 🧠 How a bot thinks
 
-```mermaid
-flowchart LR
-    A["📸 Capture<br/>screen"] --> B["👁️ Detect<br/>YOLO · templates"] --> C["🔤 Read<br/>OCR"] --> D["🧩 Decide<br/>rules · bandits"] --> E["👆 Act<br/>ADB taps"] --> F["📈 Learn<br/>stats per move"]
-    F -. next match .-> A
-    classDef step fill:#0d1117,stroke:#58a6ff,color:#e6edf3
-    classDef learn fill:#8957e5,stroke:#d2a8ff,color:#fff
-    class A,B,C,D,E step
-    class F learn
-```
+<p align="center">
+  <img src="./assets/pipeline.svg" alt="How a bot thinks: capture, detect, read, decide, act, learn" width="100%" />
+</p>
 
-<details>
-<summary><b>🏗️ Architecture</b> — how the fleet fits together</summary>
-<br />
+## 🏗️ Architecture
 
-```mermaid
-flowchart LR
-    V[("📚 Obsidian vault<br/>games · accounts · presets")] --> H{{"🖥️ Control Center hub<br/>Electron · React · WebSocket"}}
-    H <--> B1["🧠 Auto-Battler AI"]
-    H <--> B2["🃏 Card Battler Bot"]
-    H <--> B3["🏰 Base Builder Manager"]
-    H <--> B4["🎯 Artillery Bot"]
-    B1 & B2 & B3 --> E["📱 Android emulators<br/>via ADB"]
-    B4 --> D["🖱️ Desktop game<br/>screen capture"]
-    W["🤖 Watchdog<br/>local LLM · Ollama"] -. supervises .-> H
-    H --> P["📲 Phone<br/>ntfy push reports"]
-
-    classDef hub fill:#1f6feb,stroke:#58a6ff,color:#fff
-    classDef bot fill:#8957e5,stroke:#d2a8ff,color:#fff
-    classDef ext fill:#0d1117,stroke:#3ee8ff,color:#e6edf3
-    class H hub
-    class B1,B2,B3,B4 bot
-    class V,E,D,W,P ext
-```
+<p align="center">
+  <img src="./assets/architecture.svg" alt="Architecture of the bot fleet" width="100%" />
+</p>
 
 **Design rules**
 - **The dashboard knows nothing about games.** Games, settings, presets and flows live in an Obsidian vault — new game = new notes, no rebuild.
 - **Every bot speaks the same protocol** (WebSocket v1: state, logs, commands, questions), so one UI controls them all.
 - **A watchdog never sleeps.** A local LLM reads the logs, spots stuck bots and restarts them before I notice.
-
-</details>
 
 ## 🧰 Toolbox
 

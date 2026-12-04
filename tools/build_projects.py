@@ -1,13 +1,14 @@
-"""Builds the living parts of the profile README: header, project cards, recent activity and the contribution board.
+"""Builds the living parts of the profile README: header, project rows and recent activity.
 
 Only real data is shown, nothing is announced in advance:
-  - every public repo of the account (except forks and this profile repo) becomes a card,
+  - every public repo of the account (except forks and this profile repo) becomes a project row,
     with details from its own .sunerhegy/project.yml and live data from the GitHub API
-  - recent activity = releases and pushes in those public repos (hidden while there are none)
-  - the contribution board is drawn from the public contribution calendar
+  - recent activity = releases and pushes in those public repos
+  - the Projects and Recent activity sections only appear once there is something to show
   - projects/config.yml holds category titles and optional profile links (shown once there are any)
 
 Every graphic is written twice, for GitHub's dark and light theme (<name>.svg and <name>-light.svg).
+Type sizes are chosen so the graphics stay readable when GitHub scales them down on phones.
 
 Run locally:  python tools/build_projects.py      (the GitHub Action runs it daily and after pushes)
 """
@@ -19,8 +20,8 @@ import os
 import re
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
-from html import escape, unescape
+from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 import yaml
@@ -61,23 +62,19 @@ BASE_CSS = f"""
 
 
 # --------------------------------------------------------------------------- data
-def fetch(url: str, accept: str = "application/vnd.github+json") -> bytes | None:
-    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "profile-builder"})
+def api(path: str):
+    req = urllib.request.Request(f"https://api.github.com{path}", headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "profile-builder"})
     token = os.environ.get("GITHUB_TOKEN")
-    if token and url.startswith("https://api.github.com"):
+    if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            return r.read()
+            return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
         raise
-
-
-def api(path: str):
-    raw = fetch(f"https://api.github.com{path}")
-    return json.loads(raw.decode()) if raw else None
 
 
 def public_projects() -> list[dict]:
@@ -136,27 +133,6 @@ def recent_activity(projects: list[dict], limit: int = 8) -> list[tuple[str, str
     return out[:limit]
 
 
-def contributions() -> list[dict] | None:
-    """Public contribution calendar: [{date, level, count, row, col}], or None if GitHub is unreachable."""
-    raw = fetch(f"https://github.com/users/{USER}/contributions", accept="text/html")
-    if not raw:
-        return None
-    html = raw.decode("utf-8", "replace")
-    counts = {}
-    for m in re.finditer(r'<tool-tip[^>]*\bfor="(contribution-day-component-\d+-\d+)"[^>]*>([^<]*)</tool-tip>', html):
-        n = re.match(r"\s*([\d,]+) contributions?", unescape(m.group(2)))
-        counts[m.group(1)] = int(n.group(1).replace(",", "")) if n else 0
-    days = []
-    for m in re.finditer(r'<td[^>]*\bdata-date="([\d-]+)"[^>]*>', html):
-        tag = m.group(0)
-        cid = re.search(r'\bid="(contribution-day-component-(\d+)-(\d+))"', tag)
-        lvl = re.search(r'\bdata-level="(\d)"', tag)
-        if cid and lvl:
-            days.append({"date": m.group(1), "level": int(lvl.group(1)), "count": counts.get(cid.group(1), 0),
-                         "row": int(cid.group(2)), "col": int(cid.group(3))})
-    return days or None
-
-
 # --------------------------------------------------------------------------- helpers
 def wrap(text: str, width: int, lines: int) -> list[str]:
     words, out, cur = str(text).split(), [], ""
@@ -186,9 +162,9 @@ def ago(iso: str | None) -> str:
     return f"{h} h ago" if h else "just now"
 
 
-def lamp(c: dict, cx: float, cy: float, colour: str | None, delay: float = 0.0, r: float = 4.5) -> str:
+def lamp(c: dict, cx: float, cy: float, colour: str | None, delay: float = 0.0, r: float = 6.0) -> str:
     """Signal lamp: housing plus lit or unlit glass."""
-    housing = (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 2.5:.1f}" fill="{c["housing"]}" '
+    housing = (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 3:.1f}" fill="{c["housing"]}" '
                f'stroke="{c["edge"]}" stroke-opacity=".1"/>')
     if not colour:
         return housing + f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{c["unlit"]}"/>'
@@ -208,114 +184,66 @@ def frame(c: dict, W: int, H: int, body: str, label: str) -> str:
 
 # --------------------------------------------------------------------------- header
 def hero_svg(c: dict, projects: list[dict]) -> str:
-    W, H = 1000, 250
+    W, H = 800, 270
     n = len(projects)
-    x0, x1, ty = 40, W - 40, 210
-    ticks = "".join(f'<line class="in" style="animation-delay:{0.25 + i * 0.05:.2f}s" x1="{x}" y1="{ty - 4}" x2="{x}" y2="{ty + 4}" '
-                    f'stroke="{c["line"]}" stroke-width="1.5"/>' for i, x in enumerate(range(x0, x1 + 1, 92)))
-    track = f'<line class="draw" x1="{x0}" y1="{ty}" x2="{x1}" y2="{ty}" stroke="{c["line"]}" stroke-width="1.5"/>{ticks}'
+    x0, x1, ty = 36, W - 36, 226
+    ticks = "".join(f'<line class="in" style="animation-delay:{0.25 + i * 0.05:.2f}s" x1="{x}" y1="{ty - 5}" x2="{x}" y2="{ty + 5}" '
+                    f'stroke="{c["line"]}" stroke-width="2"/>' for i, x in enumerate(range(x0, x1 + 1, 91)))
+    track = f'<line class="draw" x1="{x0}" y1="{ty}" x2="{x1}" y2="{ty}" stroke="{c["line"]}" stroke-width="2"/>{ticks}'
     stations = []
     if n:
-        span = x1 - x0 - 180  # keep the slug labels inside the panel
+        span = x1 - x0 - 200  # keep the slug labels inside the panel
         for i, p in enumerate(projects):
-            x = x0 + 90 + (span * i / (n - 1) if n > 1 else span / 2)
+            x = x0 + 100 + (span * i / (n - 1) if n > 1 else span / 2)
             stations.append(lamp(c, x, ty, c[STATUS.get(str(p.get("status")), "good")], 1.2 + i * 0.15))
-            stations.append(f'<text class="mono in" style="animation-delay:{1.3 + i * 0.15:.2f}s" x="{x:.1f}" y="{ty + 24}" '
-                            f'text-anchor="middle" font-size="11" fill="{c["muted"]}">{escape(p["slug"][:22])}</text>')
-    count = f"{n} public repositor{'y' if n == 1 else 'ies'}"
+            stations.append(f'<text class="mono in" style="animation-delay:{1.3 + i * 0.15:.2f}s" x="{x:.1f}" y="{ty + 30}" '
+                            f'text-anchor="middle" font-size="14" fill="{c["muted"]}">{escape(p["slug"][:20])}</text>')
+    count = f"{n} public repo{'' if n == 1 else 's'}"
     # one small light runs along the track, slowly, like a train on a signal-box panel
-    runner = (f'<circle class="run" r="2.5" fill="{c["accent"]}" opacity="0">'
+    runner = (f'<circle class="run" r="3" fill="{c["accent"]}" opacity="0">'
               f'<animateMotion dur="9s" begin="1.6s" repeatCount="indefinite" path="M{x0},{ty} L{x1},{ty}"/>'
               f'<animate attributeName="opacity" dur="9s" begin="1.6s" repeatCount="indefinite" '
               f'values="0;.9;.9;0" keyTimes="0;.08;.9;1"/></circle>')
-    body = f"""  <text class="mono in" x="40" y="56" font-size="13" fill="{c['muted']}">github.com/{USER}</text>
-  <g class="in" style="animation-delay:.08s">{lamp(c, W - 40 - len(count) * 7.8 - 18, 51.5, c['good'] if n else None, 1.0)}</g>
-  <text class="mono in" style="animation-delay:.08s" x="{W - 40}" y="56" text-anchor="end" font-size="13" fill="{c['text2']}">{count}</text>
-  <text class="in" style="animation-delay:.15s" x="38" y="118" font-size="48" font-weight="500" fill="{c['text']}">{USER}</text>
-  <text class="in" style="animation-delay:.3s" x="40" y="152" font-size="18" fill="{c['text2']}">Don't play. Manage your games.</text>
-  <text class="mono in" style="animation-delay:.45s" x="40" y="180" font-size="13" fill="{c['accent']}">100% vibe coded</text>
+    body = f"""  <text class="mono in" x="{x0}" y="58" font-size="16" fill="{c['muted']}">github.com/{USER}</text>
+  <g class="in" style="animation-delay:.08s">{lamp(c, x1 - len(count) * 9.6 - 22, 52.5, c['good'] if n else None, 1.0)}</g>
+  <text class="mono in" style="animation-delay:.08s" x="{x1}" y="58" text-anchor="end" font-size="16" fill="{c['text2']}">{count}</text>
+  <text class="in" style="animation-delay:.15s" x="{x0 - 3}" y="128" font-size="60" font-weight="500" fill="{c['text']}">{USER}</text>
+  <text class="in" style="animation-delay:.3s" x="{x0}" y="166" font-size="23" fill="{c['text2']}">Don't play. Manage your games.</text>
+  <text class="mono in" style="animation-delay:.45s" x="{x0}" y="196" font-size="17" fill="{c['accent']}">100% vibe coded</text>
   {track}
   {''.join(stations)}
   {runner}"""
     return frame(c, W, H, body, f"{USER} – {count} – 100% vibe coded")
 
 
-# --------------------------------------------------------------------------- cards
+# --------------------------------------------------------------------------- project rows
 def card_svg(c: dict, p: dict, index: int) -> str:
-    W, H = 440, 210
+    """One wide row per project, readable on phones: lamp, name, status, one sentence, highlights, live data."""
+    W, H = 800, 196
     d = 0.1 * index
     status = str(p.get("status", "active"))
-    rows = [f'<g class="in" style="animation-delay:{d:.2f}s">{lamp(c, 30, 40, c[STATUS.get(status, "good")], d + 0.5)}</g>',
-            f'<text class="in" style="animation-delay:{d:.2f}s" x="48" y="46" font-size="18" font-weight="500" fill="{c["text"]}">'
-            f'{escape(wrap(p.get("name", ""), 28, 1)[0])}</text>',
-            f'<text class="mono in" style="animation-delay:{d:.2f}s" x="{W - 24}" y="45" text-anchor="end" font-size="11" fill="{c["muted"]}">{escape(status)}</text>']
-    for i, line in enumerate(wrap(p.get("tagline", ""), 58, 2)):
-        rows.append(f'<text class="in" style="animation-delay:{d + 0.08:.2f}s" x="24" y="{80 + i * 20}" font-size="14" fill="{c["text2"]}">{escape(line)}</text>')
-    for i, h in enumerate([h for h in (p.get("highlights") or []) if str(h).strip()][:3]):
-        y = 126 + i * 18
-        rows.append(f'<g class="in" style="animation-delay:{d + 0.14 + i * 0.05:.2f}s">'
-                    f'<line x1="24" y1="{y - 4}" x2="32" y2="{y - 4}" stroke="{c["faint"]}"/>'
-                    f'<text x="40" y="{y}" font-size="12.5" fill="{c["muted"]}">{escape(wrap(h, 60, 1)[0])}</text></g>')
+    highlights = [str(h) for h in (p.get("highlights") or []) if str(h).strip()][:3]
     meta = [x for x in (p.get("language"), f"★ {p.get('stars', 0)}", f"updated {ago(p.get('pushed'))}" if p.get("pushed") else "") if x]
-    rows.append(f'<line x1="24" y1="{H - 38}" x2="{W - 24}" y2="{H - 38}" stroke="{c["edge"]}" stroke-opacity="{c["edge_op"]}"/>')
-    rows.append(f'<text class="mono in" style="animation-delay:{d + 0.25:.2f}s" x="24" y="{H - 16}" font-size="11.5" fill="{c["muted"]}">{escape(" · ".join(meta))}</text>')
+    rows = [f'<g class="in" style="animation-delay:{d:.2f}s">{lamp(c, 42, 46, c[STATUS.get(status, "good")], d + 0.5)}</g>',
+            f'<text class="in" style="animation-delay:{d:.2f}s" x="66" y="55" font-size="26" font-weight="500" fill="{c["text"]}">'
+            f'{escape(wrap(p.get("name", ""), 34, 1)[0])}</text>',
+            f'<text class="mono in" style="animation-delay:{d:.2f}s" x="{W - 32}" y="53" text-anchor="end" font-size="15" fill="{c["muted"]}">{escape(status)}</text>',
+            f'<text class="in" style="animation-delay:{d + 0.08:.2f}s" x="32" y="98" font-size="19" fill="{c["text2"]}">'
+            f'{escape(wrap(p.get("tagline", ""), 66, 1)[0])}</text>']
+    if highlights:
+        rows.append(f'<text class="in" style="animation-delay:{d + 0.14:.2f}s" x="32" y="130" font-size="16" fill="{c["muted"]}">'
+                    f'{escape(wrap("  ·  ".join(highlights), 84, 1)[0])}</text>')
+    rows.append(f'<line x1="32" y1="{H - 44}" x2="{W - 32}" y2="{H - 44}" stroke="{c["edge"]}" stroke-opacity="{c["edge_op"]}"/>')
+    rows.append(f'<text class="mono in" style="animation-delay:{d + 0.2:.2f}s" x="32" y="{H - 18}" font-size="15" fill="{c["muted"]}">{escape(" · ".join(meta))}</text>')
     if p.get("release"):
-        rows.append(f'<text class="mono in" style="animation-delay:{d + 0.25:.2f}s" x="{W - 24}" y="{H - 16}" text-anchor="end" font-size="11.5" fill="{c["accent"]}">{escape(p["release"])}</text>')
+        rows.append(f'<text class="mono in" style="animation-delay:{d + 0.2:.2f}s" x="{W - 32}" y="{H - 18}" text-anchor="end" font-size="15" fill="{c["accent"]}">{escape(p["release"])}</text>')
     return frame(c, W, H, "  " + "\n  ".join(rows), p.get("name", ""))
 
 
-def empty_svg(c: dict) -> str:
-    W, H = 1000, 132
-    body = f"""  <g class="in">{lamp(c, 44, 52, None)}</g>
-  <text class="in" x="64" y="58" font-size="16" fill="{c['text']}">No public repositories yet</text>
-  <text class="in" style="animation-delay:.1s" x="64" y="84" font-size="14" fill="{c['muted']}">This board fills itself as soon as the first repository goes public.</text>
-  <line class="in" style="animation-delay:.2s" x1="40" y1="108" x2="{W - 40}" y2="108" stroke="{c['line']}" stroke-width="1.5" stroke-dasharray="4 6"/>"""
-    return frame(c, W, H, body, "No public repositories yet")
-
-
-# --------------------------------------------------------------------------- contribution board
-def board_svg(c: dict, days: list[dict]) -> str:
-    """The last year as a panel of signal lamps; they switch on week by week when the page loads."""
-    W, H = 1000, 232
-    cols = max(d["col"] for d in days) + 1
-    step = 17
-    gx = (W - (cols - 1) * step) / 2
-    gy = 72
-    total = sum(d["count"] for d in days)
-    opac = {1: ".35", 2: ".55", 3: ".78", 4: "1"}
-    cells, months, seen = [], [], set()
-    for d in sorted(days, key=lambda x: (x["col"], x["row"])):
-        x, y = gx + d["col"] * step, gy + d["row"] * step
-        if d["level"]:
-            cells.append(f'<circle class="lamp" style="animation-delay:{0.3 + d["col"] * 0.018:.3f}s" cx="{x:.1f}" cy="{y:.1f}" r="5" '
-                         f'fill="{c["accent"]}" fill-opacity="{opac.get(d["level"], "1")}"><title>{d["count"]} on {d["date"]}</title></circle>')
-        else:
-            cells.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{c["unlit"]}"/>')
-        mon = d["date"][:7]
-        if d["row"] == 0 and int(d["date"][8:]) <= 7 and mon not in seen:
-            seen.add(mon)
-            label = date.fromisoformat(d["date"]).strftime("%b")
-            months.append(f'<text class="mono" x="{x - 5:.1f}" y="{gy + 6 * step + 26}" font-size="11" fill="{c["muted"]}">{label}</text>')
-    # current streak: consecutive days with contributions up to today (or yesterday)
-    active = {d["date"] for d in days if d["count"] > 0}
-    day, streak = date.today(), 0
-    if day.isoformat() not in active:
-        day -= timedelta(days=1)
-    while day.isoformat() in active:
-        streak += 1
-        day -= timedelta(days=1)
-    right = f"current streak {streak} day{'s' if streak != 1 else ''}"
-    body = f"""  <text class="mono in" x="40" y="44" font-size="13" fill="{c['muted']}">contributions · last 12 months</text>
-  <text class="mono in" x="{W - 40}" y="44" text-anchor="end" font-size="13" fill="{c['text2']}">{total:,} contributions · {right}</text>
-  {''.join(cells)}
-  {''.join(months)}"""
-    return frame(c, W, H, body, f"{total} contributions in the last 12 months")
-
-
 # --------------------------------------------------------------------------- README
-def picture(name: str, alt: str, width: str = "100%") -> str:
+def picture(name: str, alt: str) -> str:
     return (f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="./assets/{name}.svg" />\n'
-            f'  <img src="./assets/{name}-light.svg" alt="{escape(alt)}" width="{width}" />\n</picture>')
+            f'  <img src="./assets/{name}-light.svg" alt="{escape(alt)}" width="100%" />\n</picture>')
 
 
 def write_both(name: str, make) -> None:
@@ -341,51 +269,39 @@ def main() -> None:
         return
     projects.sort(key=lambda p: (p.get("order", 99), p.get("name", "")))
 
-    # cards: remove stale files, write the current ones
-    keep = {p["slug"] for p in projects} | ({"_empty"} if not projects else set())
+    CARDS.mkdir(parents=True, exist_ok=True)
+    keep = {p["slug"] for p in projects}
     for old in CARDS.glob("*.svg"):
         if old.stem.removesuffix("-light") not in keep:
             old.unlink()
     write_both("hero", lambda c: hero_svg(c, projects))
 
     parts = []
-    if not projects:
-        write_both("cards/_empty", empty_svg)
-        parts.append(picture("cards/_empty", "No public repositories yet") + "\n")
-    index = 0
-    titles = {k["id"]: k["title"] for k in cfg.get("categories", [])}
-    for cat in list(titles) + sorted({p.get("category", "other") for p in projects} - set(titles)):
-        items = [p for p in projects if p.get("category", "other") == cat]
-        if not items:
-            continue
-        parts.append(f"### {titles.get(cat, cat.replace('-', ' ').capitalize())}\n")
-        for i in range(0, len(items), 2):
-            row = []
-            for p in items[i:i + 2]:
+    if projects:
+        parts.append("## Projects\n")
+        titles = {k["id"]: k["title"] for k in cfg.get("categories", [])}
+        cats = [k for k in list(titles) + sorted({p.get("category", "other") for p in projects} - set(titles))
+                if any(p.get("category", "other") == k for p in projects)]
+        index = 0
+        for cat in cats:
+            if len(cats) > 1:
+                parts.append(f"### {titles.get(cat, cat.replace('-', ' ').capitalize())}\n")
+            for p in (p for p in projects if p.get("category", "other") == cat):
                 write_both(f"cards/{p['slug']}", lambda c, p=p, idx=index: card_svg(c, p, idx))
                 index += 1
-                row.append(f'<a href="{p["url"]}">' + picture(f"cards/{p['slug']}", p.get("name", ""), "49%") + "</a>")
-            parts.append("\n".join(row) + "\n")
-    tech = []
-    for p in projects:
-        for t in [p.get("language"), *(p.get("tech") or [])]:
-            if t and str(t).lower() not in {x.lower() for x in tech}:
-                tech.append(str(t))
-    if tech:
-        parts.append(f"<sub>Built with {escape(' · '.join(tech))}</sub>\n")
+                parts.append(f'<a href="{p["url"]}">\n' + picture(f"cards/{p['slug']}", p.get("name", "")) + "\n</a>\n")
+        tech = []
+        for p in projects:
+            for t in [p.get("language"), *(p.get("tech") or [])]:
+                if t and str(t).lower() not in {x.lower() for x in tech}:
+                    tech.append(str(t))
+        if tech:
+            parts.append(f"<sub>Built with {escape(' · '.join(tech))}</sub>\n")
 
     links = [l for l in (cfg.get("links") or []) if l.get("url") and l.get("label")]
     link_block = ('<p align="center"><samp>\n  ' + " ·\n  ".join(f'<a href="{escape(l["url"])}">{escape(l["label"])}</a>' for l in links)
                   + "\n</samp></p>\n") if links else ""
     act_block = ("## Recent activity\n\n" + "\n".join(f"- {line} <sub>{day}</sub>" for day, line in activity) + "\n") if activity else ""
-
-    try:
-        days = contributions()
-    except Exception as e:
-        print("contribution calendar unavailable, board kept:", e)
-        days = None
-    if days:
-        write_both("board", lambda c: board_svg(c, days))
 
     text = README.read_text(encoding="utf-8")
     new = replace_block(text, "PROJECTS", "\n".join(parts))
@@ -393,7 +309,7 @@ def main() -> None:
     new = replace_block(new, "ACTIVITY", act_block)
     if new != text:
         README.write_text(new, encoding="utf-8", newline="\n")
-    print(f"public projects: {len(projects)} · activity: {len(activity)} · board days: {len(days or [])}")
+    print(f"public projects: {len(projects)} · activity: {len(activity)}")
 
 
 if __name__ == "__main__":

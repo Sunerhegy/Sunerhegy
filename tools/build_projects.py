@@ -194,36 +194,49 @@ def frame(c: dict, W: int, H: int, body: str, label: str) -> str:
 
 # --------------------------------------------------------------------------- header
 def hero_svg(c: dict, projects: list[dict]) -> str:
+    """Name, motto and one quiet line of live data on the left; the black rose (tools/rose.py) blooms on the right."""
     W, H = 800, 270
+    x0 = 36
     n = len(projects)
-    x0, x1, ty = 36, W - 36, 226
-    ticks = "".join(f'<line class="in" style="animation-delay:{0.25 + i * 0.05:.2f}s" x1="{x}" y1="{ty - 5}" x2="{x}" y2="{ty + 5}" '
-                    f'stroke="{c["line"]}" stroke-width="2"/>' for i, x in enumerate(range(x0, x1 + 1, 91)))
-    track = f'<line class="draw" x1="{x0}" y1="{ty}" x2="{x1}" y2="{ty}" stroke="{c["line"]}" stroke-width="2"/>{ticks}'
-    stations = []
-    if n:
-        span = x1 - x0 - 200  # keep the slug labels inside the panel
-        for i, p in enumerate(projects):
-            x = x0 + 100 + (span * i / (n - 1) if n > 1 else span / 2)
-            stations.append(lamp(c, x, ty, c[STATUS.get(str(p.get("status")), "good")], 1.2 + i * 0.15))
-            stations.append(f'<text class="mono in" style="animation-delay:{1.3 + i * 0.15:.2f}s" x="{x:.1f}" y="{ty + 30}" '
-                            f'text-anchor="middle" font-size="14" fill="{c["muted"]}">{escape(p["slug"][:20])}</text>')
-    count = f"{n} public repo{'' if n == 1 else 's'}"
-    # one small light runs along the track, slowly, like a train on a signal-box panel
-    runner = (f'<circle class="run" r="3" fill="{c["accent"]}" opacity="0">'
-              f'<animateMotion dur="9s" begin="1.6s" repeatCount="indefinite" path="M{x0},{ty} L{x1},{ty}"/>'
-              f'<animate attributeName="opacity" dur="9s" begin="1.6s" repeatCount="indefinite" '
-              f'values="0;.9;.9;0" keyTimes="0;.08;.9;1"/></circle>')
-    body = f"""  <text class="mono in" x="{x0}" y="58" font-size="16" fill="{c['muted']}">github.com/{USER}</text>
-  <g class="in" style="animation-delay:.08s">{lamp(c, x1 - len(count) * 9.6 - 22, 52.5, c['good'] if n else None, 1.0)}</g>
-  <text class="mono in" style="animation-delay:.08s" x="{x1}" y="58" text-anchor="end" font-size="16" fill="{c['text2']}">{count}</text>
+    releases = sum(1 for p in projects if p.get("release"))
+    pushed = max((p.get("pushed") or "" for p in projects), default="")
+    facts = [f"{n} public repo{'' if n == 1 else 's'}"]
+    if releases:
+        facts.append(f"{releases} release{'' if releases == 1 else 's'}")
+    if pushed:
+        facts.append(f"updated {ago(pushed)}")
+    line = "  ·  ".join(facts)
+    rose = ""
+    png = ASSETS / "rose.png"
+    if png.exists():
+        data = base64.b64encode(png.read_bytes()).decode()
+        rw = 244                                   # rose width in the header, height follows the image
+        raw = png.read_bytes()
+        iw, ih = int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")  # PNG header, no Pillow needed
+        rh = rw * ih / iw
+        rx, ry = W - rw - 22, (H - rh) / 2 + 2
+        bx, by = rx + rw * 0.47, ry + rh * 0.42  # bloom centre: the reveal opens from here
+        rose = f"""<defs>
+    <image id="rose" href="data:image/png;base64,{data}" x="{rx:.0f}" y="{ry:.0f}" width="{rw}" height="{rh:.0f}"/>
+    <radialGradient id="bloomfade"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="bloom"><circle class="bloom" cx="{bx:.0f}" cy="{by:.0f}" r="{rw * .75:.0f}" fill="url(#bloomfade)">
+      <animate attributeName="r" from="0" to="{rw * .75:.0f}" dur="2.4s" begin=".2s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></circle></mask>
+    <mask id="petals" style="mask-type:alpha"><use href="#rose"/></mask>
+    <linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g mask="url(#bloom)"><use href="#rose"/></g>
+  <g mask="url(#petals)"><rect class="run" x="{rx - 90:.0f}" y="{ry:.0f}" width="90" height="{rh:.0f}" fill="url(#sheen)" transform="skewX(-18)" opacity="0">
+    <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;{rw + 220},0;{rw + 220},0" keyTimes="0;.35;1" dur="9s" begin="3s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.3;.35;1" dur="9s" begin="3s" repeatCount="indefinite"/></rect></g>"""
+    body = f"""  {rose}
+  <text class="mono in" x="{x0}" y="58" font-size="16" fill="{c['muted']}">github.com/{USER}</text>
   <text class="in" style="animation-delay:.15s" x="{x0 - 3}" y="128" font-size="60" font-weight="500" fill="{c['text']}">{USER}</text>
   <text class="in" style="animation-delay:.3s" x="{x0}" y="166" font-size="23" fill="{c['text2']}">Don't play. Manage your games.</text>
   <text class="mono in" style="animation-delay:.45s" x="{x0}" y="196" font-size="17" fill="{c['accent']}">100% vibe coded</text>
-  {track}
-  {''.join(stations)}
-  {runner}"""
-    return frame(c, W, H, body, f"{USER} – {count} – 100% vibe coded")
+  <g class="in" style="animation-delay:.6s">{lamp(c, x0 + 6, 228, c['good'] if n else None, 1.0, 4.5)}</g>
+  <text class="mono in" style="animation-delay:.6s" x="{x0 + 24}" y="233" font-size="15" fill="{c['muted']}">{escape(line)}</text>"""
+    return frame(c, W, H, body, f"{USER} – {line} – 100% vibe coded")
 
 
 # --------------------------------------------------------------------------- project rows

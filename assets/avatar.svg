@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#19191b"/>
-  <line x1="512" y1="600" x2="512" y2="752" stroke="#333336" stroke-width="22" stroke-linecap="round"/>
-  <rect x="392" y="208" width="240" height="400" rx="120" fill="#141415" stroke="#ededed" stroke-opacity=".1" stroke-width="6"/>
-  <circle cx="512" cy="328" r="68" fill="#2a2a2d"/>
-  <circle cx="512" cy="488" r="68" fill="#6fb9e2"/>
-  <line x1="160" y1="752" x2="864" y2="752" stroke="#333336" stroke-width="12" stroke-linecap="round"/>
-  <line x1="192" y1="740" x2="192" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/><line x1="320" y1="740" x2="320" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/><line x1="448" y1="740" x2="448" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/><line x1="576" y1="740" x2="576" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/><line x1="704" y1="740" x2="704" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/><line x1="832" y1="740" x2="832" y2="764" stroke="#333336" stroke-width="10" stroke-linecap="round"/>
-</svg>

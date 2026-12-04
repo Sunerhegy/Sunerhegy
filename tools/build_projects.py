@@ -304,7 +304,7 @@ def main() -> None:
                 shot = str(p.get("showcase") or "").strip().removeprefix("./")
                 if re.fullmatch(r"[\w.-]+(/[\w.-]+)*\.(png|jpe?g|webp|gif)", shot) and ".." not in shot:
                     parts.append(f'<a href="{p["url"]}"><img src="https://raw.githubusercontent.com/{USER}/{p["repo"]}/HEAD/{shot}" '
-                                 f'alt="{escape(p.get("name", ""))} screenshot" width="100%" /></a>\n')
+                                 f'alt="{escape(str(p.get("showcase_alt") or p.get("name", "") + " screenshot"))}" width="100%" /></a>\n')
         tech = []
         for p in projects:
             for t in [p.get("language"), *(p.get("tech") or [])]:

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="196" viewBox="0 0 800 196" role="img" aria-label="ShellShock Live Bot">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="148" viewBox="0 0 800 148" role="img" aria-label="ShellShock Live Bot">
   <style>
   text { font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif; }
   .mono { font-family: 'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace; }
@@ -14,13 +14,11 @@
     .run { display: none; }
   }
   </style>
-  <rect x=".5" y=".5" width="799" height="195" rx="16" fill="#19191b" stroke="#ededed" stroke-opacity=".08"/>
-  <g class="in" style="animation-delay:0.10s"><circle cx="42.0" cy="46.0" r="9.0" fill="#141415" stroke="#ededed" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.60s" cx="42.0" cy="46.0" r="6.0" fill="#7cc59a"/></g>
-  <text class="in" style="animation-delay:0.10s" x="66" y="55" font-size="26" font-weight="500" fill="#ededed">ShellShock Live Bot</text>
-  <text class="mono in" style="animation-delay:0.10s" x="768" y="53" text-anchor="end" font-size="15" fill="#85858b">active</text>
-  <text class="in" style="animation-delay:0.18s" x="32" y="98" font-size="19" fill="#a1a1a6">XP-farming bot for ShellShock Live with bounce-shot aiming.</text>
-  <text class="in" style="animation-delay:0.24s" x="32" y="130" font-size="16" fill="#85858b">Trajectory solver with wind, gravity and bounce walls · Weapon database with 438…</text>
-  <line x1="32" y1="152" x2="768" y2="152" stroke="#ededed" stroke-opacity=".08"/>
-  <text class="mono in" style="animation-delay:0.30s" x="32" y="178" font-size="15" fill="#85858b">Python · ★ 0 · updated 1 h ago</text>
-  <text class="mono in" style="animation-delay:0.30s" x="768" y="178" text-anchor="end" font-size="15" fill="#6fb9e2">v1.0.0</text>
+  <rect x=".5" y=".5" width="799" height="147" rx="16" fill="#19191b" stroke="#ededed" stroke-opacity=".08"/>
+  <g class="in" style="animation-delay:0.10s"><circle cx="42.0" cy="44.0" r="9.0" fill="#141415" stroke="#ededed" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.60s" cx="42.0" cy="44.0" r="6.0" fill="#7cc59a"/></g>
+  <text class="in" style="animation-delay:0.10s" x="66" y="53" font-size="25" font-weight="500" fill="#ededed">ShellShock Live Bot</text>
+  <text class="mono in" style="animation-delay:0.10s" x="768" y="51" text-anchor="end" font-size="15" fill="#85858b">active</text>
+  <text class="in" style="animation-delay:0.18s" x="32" y="92" font-size="19" fill="#a1a1a6">XP-farming bot for ShellShock Live with bounce-shot aiming.</text>
+  <text class="mono in" style="animation-delay:0.24s" x="32" y="126" font-size="15" fill="#85858b">Python · ★ 0 · updated just now</text>
+  <text class="mono in" style="animation-delay:0.24s" x="768" y="126" text-anchor="end" font-size="15" fill="#6fb9e2">v1.0.0</text>
 </svg>

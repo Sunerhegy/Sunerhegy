@@ -44,6 +44,16 @@ SANS = "'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Int
 MONO = "'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace"
 EASE = "cubic-bezier(0.22,1,0.36,1)"
 STATUS = {"active": "good", "beta": "warn", "experimental": "warn", "paused": "faint", "archived": "faint"}
+# Short tech ids from project.yml -> display names (same list as _werkzeug/banner.py)
+TECH_NAMES = {"ts": "TypeScript", "typescript": "TypeScript", "js": "JavaScript", "py": "Python", "python": "Python",
+              "react": "React", "electron": "Electron", "nodejs": "Node.js", "node": "Node.js", "opencv": "OpenCV",
+              "pytorch": "PyTorch", "vite": "Vite", "tailwind": "Tailwind", "obsidian": "Obsidian", "cs": "C#",
+              "cpp": "C++", "powershell": "PowerShell", "html": "HTML", "css": "CSS", "rust": "Rust", "go": "Go",
+              "windows": "Windows", "adb": "ADB", "ocr": "OCR", "numpy": "NumPy"}
+
+
+def tech_name(t: str) -> str:
+    return TECH_NAMES.get(str(t).strip().lower(), str(t).strip())
 
 BASE_CSS = f"""
   text {{ font-family: {SANS}; }}
@@ -293,8 +303,8 @@ def main() -> None:
         tech = []
         for p in projects:
             for t in [p.get("language"), *(p.get("tech") or [])]:
-                if t and str(t).lower() not in {x.lower() for x in tech}:
-                    tech.append(str(t))
+                if t and tech_name(t).lower() not in {x.lower() for x in tech}:
+                    tech.append(tech_name(t))
         if tech:
             parts.append(f"<sub>Built with {escape(' · '.join(tech))}</sub>\n")
 

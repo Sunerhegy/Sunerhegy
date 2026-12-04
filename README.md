@@ -18,7 +18,7 @@ I build automation for games and the tools around it. Every project here is 100%
 </picture>
 </a>
 
-<sub>Built with TypeScript · ts · react · electron · nodejs · python</sub>
+<sub>Built with TypeScript · React · Electron · Node.js · Python</sub>
 <!-- PROJECTS:END -->
 
 <!-- ACTIVITY:START -->

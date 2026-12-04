@@ -1,10 +1,14 @@
-"""Builds the project cards + stats strip of the profile and rewrites the README section between the markers.
+"""Builds the profile header, the project cards and the README section between the markers.
 
-Sources (merged):
-  1. projects/planned.yml               – categories, stats and planned projects ("coming soon")
-  2. every public repo of the account   – its own .sunerhegy/project.yml + live data (stars, language, release …)
+Only repositories that are public on GitHub are shown. Nothing is listed in advance:
+  - every public repo of the account (except forks and this profile repo) becomes a card
+  - its own .sunerhegy/project.yml adds name, tagline, highlights, tech and category
+  - live data (language, stars, last push, latest release) comes from the GitHub API
+  - projects/config.yml only holds the category titles
 
-Run locally:  python tools/build_projects.py      (GitHub Action runs it daily and after pushes)
+The header (assets/hero.svg) shows the real number of public repositories as lamps on a track.
+
+Run locally:  python tools/build_projects.py      (the GitHub Action runs it daily and after pushes)
 """
 from __future__ import annotations
 
@@ -22,21 +26,41 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 USER = os.environ.get("PROFILE_USER", "Sunerhegy")
-CARDS = ROOT / "assets" / "cards"
+ASSETS = ROOT / "assets"
+CARDS = ASSETS / "cards"
 README = ROOT / "README.md"
 START, END = "<!-- PROJECTS:START -->", "<!-- PROJECTS:END -->"
-SANS = "'Segoe UI','Segoe UI Variable Display',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif"
 
-STATUS_STYLE = {
-    "soon": ("COMING SOON", "#58a6ff"),
-    "active": ("ACTIVE", "#3fb950"),
-    "beta": ("BETA", "#d29922"),
-    "experimental": ("EXPERIMENTAL", "#a371f7"),
-    "paused": ("PAUSED", "#8b949e"),
-    "archived": ("ARCHIVED", "#8b949e"),
+# Palette: graphite neutrals, one muted accent, toned status colours (same as the Bot Control Center)
+BG, LINE = "#19191b", "#333336"
+TEXT, TEXT2, MUTED, FAINT = "#ededed", "#a1a1a6", "#85858b", "#626268"
+ACCENT, GOOD, WARN = "#6fb9e2", "#7cc59a", "#e0b860"
+SANS = "'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif"
+MONO = "'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace"
+EASE = "cubic-bezier(0.22,1,0.36,1)"
+
+STATUS = {  # status -> (label, lamp colour)
+    "active": ("active", GOOD),
+    "beta": ("beta", WARN),
+    "experimental": ("experimental", WARN),
+    "paused": ("paused", FAINT),
+    "archived": ("archived", FAINT),
 }
-LANG_COLOR = {"Python": "#3572A5", "TypeScript": "#3178c6", "JavaScript": "#f1e05a", "C#": "#178600",
-              "PowerShell": "#012456", "HTML": "#e34c26", "C++": "#f34b7d", "Go": "#00ADD8", "Rust": "#dea584"}
+
+BASE_CSS = f"""
+  text {{ font-family: {SANS}; }}
+  .mono {{ font-family: {MONO}; }}
+  .in {{ opacity: 0; animation: in .7s {EASE} forwards; }}
+  .lamp {{ opacity: 0; animation: lamp .6s {EASE} forwards; }}
+  .draw {{ stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1.4s {EASE} forwards; }}
+  @keyframes in {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+  @keyframes lamp {{ 0% {{ opacity: 0; }} 60% {{ opacity: 1; }} 75% {{ opacity: .55; }} 100% {{ opacity: 1; }} }}
+  @keyframes draw {{ to {{ stroke-dashoffset: 0; }} }}
+  @media (prefers-reduced-motion: reduce) {{
+    .in, .lamp {{ animation: none; opacity: 1; }}
+    .draw {{ animation: none; stroke-dashoffset: 0; }}
+    .run {{ display: none; }}
+  }}"""
 
 
 # --------------------------------------------------------------------------- GitHub API
@@ -55,9 +79,9 @@ def api(path: str):
         raise
 
 
-def live_projects() -> dict[str, dict]:
+def public_projects() -> list[dict]:
     repos = api(f"/users/{USER}/repos?per_page=100&type=owner&sort=pushed") or []
-    out = {}
+    out = []
     for r in repos:
         if r["fork"] or r["private"] or r["name"].lower() == USER.lower():
             continue
@@ -72,14 +96,13 @@ def live_projects() -> dict[str, dict]:
         card.setdefault("name", r["name"].replace("-", " ").title())
         card.setdefault("tagline", r.get("description") or "")
         card.setdefault("category", "other")
-        card.setdefault("emoji", "📦")
         card.setdefault("status", "archived" if r.get("archived") else "active")
         card.update({
-            "slug": r["name"], "url": r["html_url"], "live": True,
+            "slug": r["name"].lower(), "url": r["html_url"],
             "stars": r.get("stargazers_count", 0), "language": r.get("language") or "",
             "pushed": r.get("pushed_at"), "release": (rel or {}).get("tag_name", ""),
         })
-        out[r["name"].lower()] = card
+        out.append(card)
     return out
 
 
@@ -112,131 +135,140 @@ def ago(iso: str | None) -> str:
     return f"{h} h ago" if h else "just now"
 
 
-# --------------------------------------------------------------------------- SVG
-def card_svg(p: dict) -> str:
-    W, H = 440, 232
-    key = "soon" if not p.get("live") else str(p.get("status", "active"))
-    label, col = STATUS_STYLE.get(key, STATUS_STYLE["active"])
-    pill_w = 30 + len(label) * 7.6
-    tag = wrap(p.get("tagline", ""), 56, 2)
-    hl = [wrap(h, 60, 1)[0] for h in (p.get("highlights") or [])[:3] if str(h).strip()]
-    rows = []
-    for i, line in enumerate(tag):
-        rows.append(f'<text x="26" y="{88 + i * 19}" font-size="14" fill="#e6edf3">{escape(line)}</text>')
-    for i, h in enumerate(hl):
-        y = 140 + i * 19
-        rows.append(f'<text x="26" y="{y}" font-size="12.5" fill="#3ee8ff">▸</text>'
-                    f'<text x="40" y="{y}" font-size="12.5" fill="#8b949e">{escape(h)}</text>')
-    foot = []
-    if p.get("live"):
-        x = 26
-        if p.get("language"):
-            foot.append(f'<circle cx="{x + 5}" cy="{H - 21}" r="5" fill="{LANG_COLOR.get(p["language"], "#8b949e")}"/>'
-                        f'<text x="{x + 15}" y="{H - 17}" font-size="12" fill="#8b949e">{escape(p["language"])}</text>')
-            x += 26 + len(p["language"]) * 7
-        foot.append(f'<text x="{x}" y="{H - 17}" font-size="12" fill="#8b949e">★ {p.get("stars", 0)}</text>')
-        x += 46
-        if p.get("pushed"):
-            foot.append(f'<text x="{x}" y="{H - 17}" font-size="12" fill="#8b949e">updated {ago(p["pushed"])}</text>')
-        if p.get("release"):
-            foot.append(f'<text x="{W - 24}" y="{H - 17}" text-anchor="end" font-size="12" font-weight="700" fill="#58a6ff">{escape(p["release"])}</text>')
-    else:
-        tech = " · ".join(str(t) for t in (p.get("tech") or [])[:5])
-        foot.append(f'<text x="26" y="{H - 17}" font-size="12" fill="#6e7681">{escape(tech)}</text>')
-        foot.append(f'<text x="{W - 24}" y="{H - 17}" text-anchor="end" font-size="12" fill="#58a6ff">in preparation</text>')
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(p.get('name', ''))}">
-  <defs>
-    <linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee8ff"/><stop offset=".5" stop-color="#2f81f7"/><stop offset="1" stop-color="#a371f7"/></linearGradient>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee8ff"/><stop offset="1" stop-color="#c38bff"/></linearGradient>
-    <radialGradient id="g" cx="100%" cy="0%" r="80%"><stop offset="0" stop-color="#7b3fe4" stop-opacity=".28"/><stop offset="1" stop-color="#7b3fe4" stop-opacity="0"/></radialGradient>
-  </defs>
-  <style>text {{ font-family: {SANS}; }} .pulse {{ animation: p 2.4s ease-in-out infinite; }} @keyframes p {{ 0%,100% {{ opacity: 1 }} 50% {{ opacity: .35 }} }}</style>
-  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="#0b0f17" stroke="url(#e)" stroke-opacity=".55" stroke-width="1.5"/>
-  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="url(#g)"/>
-  <text x="24" y="52" font-size="30">{escape(str(p.get('emoji', '📦')))}</text>
-  <text x="68" y="47" font-size="20" font-weight="800" fill="url(#t)">{escape(wrap(p.get('name', ''), 24, 1)[0])}</text>
-  <g><rect x="{W - 22 - pill_w:.0f}" y="28" width="{pill_w:.0f}" height="22" rx="11" fill="{col}" fill-opacity=".12" stroke="{col}" stroke-opacity=".7"/>
-     <circle class="pulse" cx="{W - 22 - pill_w + 11:.0f}" cy="39" r="3.5" fill="{col}"/>
-     <text x="{W - 22 - pill_w / 2 + 7:.0f}" y="43.5" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing="1.1" fill="{col}">{label}</text></g>
-  <line x1="24" y1="64" x2="{W - 24}" y2="64" stroke="url(#e)" stroke-opacity=".25"/>
-  {''.join(rows)}
-  <line x1="24" y1="{H - 40}" x2="{W - 24}" y2="{H - 40}" stroke="#30363d" stroke-opacity=".8"/>
-  {''.join(foot)}
+def lamp(cx: float, cy: float, colour: str | None, delay: float = 0.0, r: float = 4.5) -> str:
+    """Signal lamp: dark housing, lit or unlit glass."""
+    housing = f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 2.5:.1f}" fill="#141415" stroke="{TEXT}" stroke-opacity=".1"/>'
+    if not colour:
+        return housing + f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{LINE}"/>'
+    return housing + (f'<circle class="lamp" style="animation-delay:{delay:.2f}s" cx="{cx:.1f}" cy="{cy:.1f}" '
+                      f'r="{r:.1f}" fill="{colour}"/>')
+
+
+def frame(W: int, H: int, body: str, label: str) -> str:
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(label)}">
+  <style>{BASE_CSS}
+  </style>
+  <rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="{BG}" stroke="{TEXT}" stroke-opacity=".08"/>
+{body}
 </svg>
 """
 
 
-def stats_svg(stats: list[dict]) -> str:
-    W, H = 1000, 130
-    n = max(len(stats), 1)
-    cw = W / n
-    cells = []
-    for i, s in enumerate(stats):
-        cx = cw * i + cw / 2
-        cells.append(
-            f'<g class="r" style="animation-delay:{0.12 * i:.2f}s">'
-            f'<text x="{cx:.0f}" y="66" text-anchor="middle" font-size="44" font-weight="800" fill="url(#t)">{escape(str(s["value"]))}</text>'
-            f'<text x="{cx:.0f}" y="96" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1.6" fill="#8b949e">{escape(str(s["label"]).upper())}</text></g>')
-        if i:
-            cells.append(f'<line x1="{cw * i:.0f}" y1="34" x2="{cw * i:.0f}" y2="100" stroke="url(#e)" stroke-opacity=".35"/>')
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Key numbers">
-  <defs>
-    <linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee8ff"/><stop offset=".5" stop-color="#2f81f7"/><stop offset="1" stop-color="#a371f7"/></linearGradient>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee8ff"/><stop offset="1" stop-color="#c38bff"/></linearGradient>
-  </defs>
-  <style>text {{ font-family: {SANS}; }} .r {{ opacity: 0; animation: r .8s cubic-bezier(.2,.8,.2,1) forwards; }} @keyframes r {{ from {{ opacity: 0; transform: translateY(10px) }} to {{ opacity: 1; transform: none }} }}</style>
-  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="18" fill="#0b0f17" stroke="url(#e)" stroke-opacity=".45" stroke-width="1.5"/>
-  {''.join(cells)}
-</svg>
-"""
+# --------------------------------------------------------------------------- header
+def hero_svg(projects: list[dict]) -> str:
+    W, H = 1000, 240
+    n = len(projects)
+    x0, x1, ty = 40, W - 40, 196
+    ticks = "".join(f'<line class="in" style="animation-delay:{0.25 + i * 0.05:.2f}s" x1="{x}" y1="{ty - 4}" x2="{x}" y2="{ty + 4}" '
+                    f'stroke="{LINE}" stroke-width="1.5"/>' for i, x in enumerate(range(x0, x1 + 1, 92)))
+    track = f'<line class="draw" x1="{x0}" y1="{ty}" x2="{x1}" y2="{ty}" stroke="{LINE}" stroke-width="1.5"/>{ticks}'
+    stations = []
+    if n:
+        span = x1 - x0 - 180  # keep the slug labels inside the panel
+        for i, p in enumerate(projects):
+            x = x0 + 90 + (span * i / (n - 1) if n > 1 else span / 2)
+            stations.append(lamp(x, ty, STATUS.get(str(p.get("status")), STATUS["active"])[1], 1.2 + i * 0.15))
+            stations.append(f'<text class="mono in" style="animation-delay:{1.3 + i * 0.15:.2f}s" x="{x:.1f}" y="{ty + 26}" '
+                            f'text-anchor="middle" font-size="11" fill="{MUTED}">{escape(p["slug"][:22])}</text>')
+    count = f"{n} public repositor{'y' if n == 1 else 'ies'}"
+    # one small light runs along the track, slowly, like a train on a signal-box panel
+    runner = (f'<circle class="run" r="2.5" fill="{ACCENT}" opacity="0">'
+              f'<animateMotion dur="9s" begin="1.6s" repeatCount="indefinite" path="M{x0},{ty} L{x1},{ty}"/>'
+              f'<animate attributeName="opacity" dur="9s" begin="1.6s" repeatCount="indefinite" '
+              f'values="0;.9;.9;0" keyTimes="0;.08;.9;1"/></circle>')
+    body = f"""  <text class="mono in" x="40" y="56" font-size="13" fill="{MUTED}">github.com/{USER}</text>
+  <g class="in" style="animation-delay:.08s">{lamp(W - 40 - len(count) * 7.8 - 18, 51.5, GOOD if n else None, 1.0)}</g>
+  <text class="mono in" style="animation-delay:.08s" x="{W - 40}" y="56" text-anchor="end" font-size="13" fill="{TEXT2}">{count}</text>
+  <text class="in" style="animation-delay:.15s" x="38" y="118" font-size="48" font-weight="500" fill="{TEXT}">{USER}</text>
+  <text class="in" style="animation-delay:.3s" x="40" y="152" font-size="18" fill="{TEXT2}">Don't play. Manage your games.</text>
+  {track}
+  {''.join(stations)}
+  {runner}"""
+    return frame(W, H, body, f"{USER} – {count}")
+
+
+# --------------------------------------------------------------------------- cards
+def card_svg(p: dict, index: int) -> str:
+    W, H = 440, 210
+    d = 0.1 * index
+    label, colour = STATUS.get(str(p.get("status", "active")), STATUS["active"])
+    rows = [f'<g class="in" style="animation-delay:{d:.2f}s">{lamp(30, 40, colour, d + 0.5)}</g>',
+            f'<text class="in" style="animation-delay:{d:.2f}s" x="48" y="46" font-size="18" font-weight="500" fill="{TEXT}">'
+            f'{escape(wrap(p.get("name", ""), 28, 1)[0])}</text>',
+            f'<text class="mono in" style="animation-delay:{d:.2f}s" x="{W - 24}" y="45" text-anchor="end" font-size="11" fill="{MUTED}">{label}</text>']
+    for i, line in enumerate(wrap(p.get("tagline", ""), 58, 2)):
+        rows.append(f'<text class="in" style="animation-delay:{d + 0.08:.2f}s" x="24" y="{80 + i * 20}" font-size="14" fill="{TEXT2}">{escape(line)}</text>')
+    for i, h in enumerate([h for h in (p.get("highlights") or []) if str(h).strip()][:3]):
+        y = 126 + i * 18
+        rows.append(f'<g class="in" style="animation-delay:{d + 0.14 + i * 0.05:.2f}s">'
+                    f'<line x1="24" y1="{y - 4}" x2="32" y2="{y - 4}" stroke="{FAINT}"/>'
+                    f'<text x="40" y="{y}" font-size="12.5" fill="{MUTED}">{escape(wrap(h, 60, 1)[0])}</text></g>')
+    meta = [x for x in (p.get("language"), f"★ {p.get('stars', 0)}", f"updated {ago(p.get('pushed'))}" if p.get("pushed") else "") if x]
+    rows.append(f'<line x1="24" y1="{H - 38}" x2="{W - 24}" y2="{H - 38}" stroke="{TEXT}" stroke-opacity=".08"/>')
+    rows.append(f'<text class="mono in" style="animation-delay:{d + 0.25:.2f}s" x="24" y="{H - 16}" font-size="11.5" fill="{MUTED}">{escape(" · ".join(meta))}</text>')
+    if p.get("release"):
+        rows.append(f'<text class="mono in" style="animation-delay:{d + 0.25:.2f}s" x="{W - 24}" y="{H - 16}" text-anchor="end" font-size="11.5" fill="{ACCENT}">{escape(p["release"])}</text>')
+    return frame(W, H, "  " + "\n  ".join(rows), p.get("name", ""))
+
+
+def empty_svg() -> str:
+    W, H = 1000, 132
+    body = f"""  <g class="in">{lamp(44, 52, None)}</g>
+  <text class="in" x="64" y="58" font-size="16" fill="{TEXT}">No public repositories yet</text>
+  <text class="in" style="animation-delay:.1s" x="64" y="84" font-size="14" fill="{MUTED}">This board fills itself as soon as the first repository goes public.</text>
+  <line class="in" style="animation-delay:.2s" x1="40" y1="108" x2="{W - 40}" y2="108" stroke="{LINE}" stroke-width="1.5" stroke-dasharray="4 6"/>"""
+    return frame(W, H, body, "No public repositories yet")
 
 
 # --------------------------------------------------------------------------- main
 def main() -> None:
-    cfg = yaml.safe_load((ROOT / "projects" / "planned.yml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / "projects" / "config.yml").read_text(encoding="utf-8")) or {}
     try:
-        live = live_projects()
-    except Exception as e:  # network trouble must never break the profile
-        print("live data unavailable:", e)
-        live = {}
-    merged: dict[str, dict] = {}
-    for p in cfg.get("projects", []):
-        merged[p["slug"].lower()] = dict(p)
-    for slug, p in live.items():
-        base = merged.get(slug, {})
-        merged[slug] = {**base, **p, "order": p.get("order", base.get("order", 99))}
+        projects = public_projects()
+    except Exception as e:  # network trouble must never break the profile – keep the last build
+        print("GitHub API unavailable, nothing changed:", e)
+        return
+    projects.sort(key=lambda p: (p.get("order", 99), p.get("name", "")))
 
     CARDS.mkdir(parents=True, exist_ok=True)
+    keep = {p["slug"] for p in projects} | ({"_empty"} if not projects else set())
     for old in CARDS.glob("*.svg"):
-        if old.stem not in merged:
+        if old.stem not in keep:
             old.unlink()
-    for slug, p in merged.items():
-        (CARDS / f"{slug}.svg").write_text(card_svg(p), encoding="utf-8", newline="\n")
-    (ROOT / "assets" / "stats.svg").write_text(stats_svg(cfg.get("stats", [])), encoding="utf-8", newline="\n")
+    (ASSETS / "hero.svg").write_text(hero_svg(projects), encoding="utf-8", newline="\n")
 
     parts = []
-    for cat in cfg.get("categories", []):
-        items = sorted((p for p in merged.values() if p.get("category", "other") == cat["id"]),
-                       key=lambda p: (not p.get("live"), p.get("order", 99), p.get("name", "")))
+    if not projects:
+        (CARDS / "_empty.svg").write_text(empty_svg(), encoding="utf-8", newline="\n")
+        parts.append('<img src="./assets/cards/_empty.svg" width="100%" alt="No public repositories yet" />\n')
+    index = 0
+    titles = {c["id"]: c["title"] for c in cfg.get("categories", [])}
+    for cat in list(titles) + sorted({p.get("category", "other") for p in projects} - set(titles)):
+        items = [p for p in projects if p.get("category", "other") == cat]
         if not items:
             continue
-        parts.append(f"### {cat['title']}\n")
+        parts.append(f"### {titles.get(cat, cat.replace('-', ' ').capitalize())}\n")
         for i in range(0, len(items), 2):
             row = []
             for p in items[i:i + 2]:
-                href = p.get("url") or f"https://github.com/{USER}?tab=repositories"
-                row.append(f'<a href="{href}"><img src="./assets/cards/{p["slug"].lower()}.svg" width="48%" alt="{escape(p.get("name", ""))}" /></a>')
-            parts.append('<p align="center">\n  ' + "\n  ".join(row) + "\n</p>\n")
-    n_live = sum(1 for p in merged.values() if p.get("live"))
-    parts.append(f"<sub>{n_live} of {len(merged)} projects public · cards rebuild automatically from each repo · "
-                 f"⭐ star or follow to catch the releases</sub>\n")
+                (CARDS / f"{p['slug']}.svg").write_text(card_svg(p, index), encoding="utf-8", newline="\n")
+                index += 1
+                row.append(f'<a href="{p["url"]}"><img src="./assets/cards/{p["slug"]}.svg" width="49%" alt="{escape(p.get("name", ""))}" /></a>')
+            parts.append('<p>\n  ' + "\n  ".join(row) + "\n</p>\n")
+    tech = []
+    for p in projects:
+        for t in [p.get("language"), *(p.get("tech") or [])]:
+            if t and str(t).lower() not in {x.lower() for x in tech}:
+                tech.append(str(t))
+    if tech:
+        parts.append(f"<sub>Built with {escape(' · '.join(tech))}</sub>\n")
     section = f"{START}\n" + "\n".join(parts) + f"{END}"
 
     text = README.read_text(encoding="utf-8")
     new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: section, text, flags=re.S)
     if new != text:
         README.write_text(new, encoding="utf-8", newline="\n")
-    print(f"cards: {len(merged)} ({n_live} live)")
+    print(f"public projects: {len(projects)}")
 
 
 if __name__ == "__main__":

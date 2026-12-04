@@ -1,119 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Sunerhegy – Don't play. Manage your games.">
-  <title>Sunerhegy – Don't play. Manage your games.</title>
-  <defs>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3ee8ff"/><stop offset="0.5" stop-color="#2f81f7"/><stop offset="1" stop-color="#a371f7"/>
-    </linearGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#161e2e"/><stop offset="1" stop-color="#0b1019"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <clipPath id="card"><rect width="1200" height="420" rx="22"/></clipPath>
-    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3ee8ff"/><stop offset="0.45" stop-color="#7aa2ff"/><stop offset="1" stop-color="#c38bff"/>
-    </linearGradient>
-    <linearGradient id="floorfade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
-    </linearGradient>
-    <mask id="floormask"><rect y="318" width="1200" height="102" fill="url(#floorfade)"/></mask>
-    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#58a6ff" stop-opacity="0"/><stop offset="0.5" stop-color="#58a6ff" stop-opacity="0.16"/><stop offset="1" stop-color="#58a6ff" stop-opacity="0"/>
-    </linearGradient>
-    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.3" fill="#58a6ff" fill-opacity="0.16"/></pattern>
-    <filter id="blur80" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="70"/></filter>
-    <filter id="titleglow" x="-10%" y="-40%" width="120%" height="180%">
-      <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" role="img" aria-label="Sunerhegy – 0 public repositories">
   <style>
-    .drift1 { animation: drift1 14s ease-in-out infinite alternate; }
-    .drift2 { animation: drift2 18s ease-in-out infinite alternate; }
-    @keyframes drift1 { from { transform: translate(0,0) } to { transform: translate(-140px,60px) } }
-    @keyframes drift2 { from { transform: translate(0,0) } to { transform: translate(160px,-50px) } }
-    .float { animation: float 5s ease-in-out infinite; }
-    @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-9px) } }
-    .floor { animation: floor 2.4s linear infinite; }
-    @keyframes floor { from { transform: translateY(0) } to { transform: translateY(12px) } }
-    .scan { animation: scan 7s linear infinite; }
-    @keyframes scan { from { transform: translateY(-120px) } to { transform: translateY(460px) } }
-    .reveal { opacity: 0; animation: reveal 0.9s cubic-bezier(.2,.8,.2,1) forwards; }
-    .chip { opacity: 0; animation: reveal 0.7s cubic-bezier(.2,.8,.2,1) forwards; }
-    @keyframes reveal { from { opacity: 0; transform: translateX(-18px) } to { opacity: 1; transform: translateX(0) } }
-    .gl1 { animation: gl1 6s steps(1) infinite; opacity: 0; }
-    .gl2 { animation: gl2 6s steps(1) infinite; opacity: 0; }
-    @keyframes gl1 { 0%,90%,93%,96%,100% { opacity: 0; transform: translate(0,0) } 91% { opacity: .8; transform: translate(-5px,2px) } 94% { opacity: .7; transform: translate(4px,-1px) } }
-    @keyframes gl2 { 0%,90%,93%,96%,100% { opacity: 0; transform: translate(0,0) } 91% { opacity: .8; transform: translate(5px,-2px) } 94% { opacity: .7; transform: translate(-3px,1px) } }
-    .blink { animation: blink 1.6s ease-in-out infinite; }
-    @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
-    .btn { animation: btn 3.2s ease-in-out infinite; }
-    .b2 { animation-delay: .8s } .b3 { animation-delay: 1.6s } .b4 { animation-delay: 2.4s }
-    @keyframes btn { 0%,70%,100% { opacity: 1 } 80% { opacity: .35 } }
-    .node { animation: node 2.8s ease-in-out infinite; }
-    .n2 { animation-delay: .35s } .n3 { animation-delay: .7s } .n4 { animation-delay: 1.05s }
-    .n5 { animation-delay: 1.4s } .n6 { animation-delay: 1.75s } .n7 { animation-delay: 2.1s } .n8 { animation-delay: 2.45s }
-    @keyframes node { 0%,100% { fill: #0d1117 } 50% { fill: #58a6ff } }
-    .cursor { animation: cur 1s steps(1) infinite; }
-    @keyframes cur { 0%,50% { opacity: 1 } 51%,100% { opacity: 0 } }
+  text { font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif; }
+  .mono { font-family: 'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace; }
+  .in { opacity: 0; animation: in .7s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .lamp { opacity: 0; animation: lamp .6s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .draw { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes lamp { 0% { opacity: 0; } 60% { opacity: 1; } 75% { opacity: .55; } 100% { opacity: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .in, .lamp { animation: none; opacity: 1; }
+    .draw { animation: none; stroke-dashoffset: 0; }
+    .run { display: none; }
+  }
   </style>
-
-  <g clip-path="url(#card)">
-    <rect width="1200" height="420" fill="#0b0f17"/>
-    <rect width="1200" height="420" fill="url(#dots)"/>
-    <circle class="drift1" cx="1000" cy="70" r="230" fill="#7b3fe4" fill-opacity="0.55" filter="url(#blur80)"/>
-    <circle class="drift2" cx="180" cy="360" r="220" fill="#1f6feb" fill-opacity="0.55" filter="url(#blur80)"/>
-    <circle class="drift1" cx="560" cy="430" r="160" fill="#0fb5d8" fill-opacity="0.30" filter="url(#blur80)"/>
-
-    <!-- synthwave floor -->
-    <g mask="url(#floormask)" stroke="#7aa2ff" stroke-opacity="0.38" stroke-width="1.2">
-      <g><line x1="504.0" y1="318" x2="-600" y2="420"/><line x1="510.0" y1="318" x2="-525" y2="420"/><line x1="516.0" y1="318" x2="-450" y2="420"/><line x1="522.0" y1="318" x2="-375" y2="420"/><line x1="528.0" y1="318" x2="-300" y2="420"/><line x1="534.0" y1="318" x2="-225" y2="420"/><line x1="540.0" y1="318" x2="-150" y2="420"/><line x1="546.0" y1="318" x2="-75" y2="420"/><line x1="552.0" y1="318" x2="0" y2="420"/><line x1="558.0" y1="318" x2="75" y2="420"/><line x1="564.0" y1="318" x2="150" y2="420"/><line x1="570.0" y1="318" x2="225" y2="420"/><line x1="576.0" y1="318" x2="300" y2="420"/><line x1="582.0" y1="318" x2="375" y2="420"/><line x1="588.0" y1="318" x2="450" y2="420"/><line x1="594.0" y1="318" x2="525" y2="420"/><line x1="600.0" y1="318" x2="600" y2="420"/><line x1="606.0" y1="318" x2="675" y2="420"/><line x1="612.0" y1="318" x2="750" y2="420"/><line x1="618.0" y1="318" x2="825" y2="420"/><line x1="624.0" y1="318" x2="900" y2="420"/><line x1="630.0" y1="318" x2="975" y2="420"/><line x1="636.0" y1="318" x2="1050" y2="420"/><line x1="642.0" y1="318" x2="1125" y2="420"/><line x1="648.0" y1="318" x2="1200" y2="420"/><line x1="654.0" y1="318" x2="1275" y2="420"/><line x1="660.0" y1="318" x2="1350" y2="420"/><line x1="666.0" y1="318" x2="1425" y2="420"/><line x1="672.0" y1="318" x2="1500" y2="420"/><line x1="678.0" y1="318" x2="1575" y2="420"/><line x1="684.0" y1="318" x2="1650" y2="420"/><line x1="690.0" y1="318" x2="1725" y2="420"/><line x1="696.0" y1="318" x2="1800" y2="420"/></g>
-      <g class="floor"><line x1="0" y1="320.0" x2="1200" y2="320.0"/><line x1="0" y1="324.0" x2="1200" y2="324.0"/><line x1="0" y1="330.0" x2="1200" y2="330.0"/><line x1="0" y1="338.0" x2="1200" y2="338.0"/><line x1="0" y1="349.0" x2="1200" y2="349.0"/><line x1="0" y1="363.0" x2="1200" y2="363.0"/><line x1="0" y1="381.0" x2="1200" y2="381.0"/><line x1="0" y1="404.0" x2="1200" y2="404.0"/><line x1="0" y1="432.0" x2="1200" y2="432.0"/><line x1="0" y1="466.0" x2="1200" y2="466.0"/></g>
-    </g>
-    <line x1="0" y1="318" x2="1200" y2="318" stroke="url(#title)" stroke-width="2" stroke-opacity="0.75"/>
-
-    <!-- logo -->
-    <g class="float">
-      <g transform="translate(222 178) scale(0.36) translate(-512 -510)">
-  <g fill="none" stroke="url(#neon)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#softglow)">
-    <path class="trace" d="M512 352 V290 L452 230 H372"/><path class="trace" d="M512 290 L572 230 H652"/><path class="trace" d="M512 290 V200"/>
-    <path class="trace" d="M512 640 V720 L452 780 H392"/><path class="trace" d="M512 720 L572 780 H632"/><path class="trace" d="M512 720 V820"/>
-    <path class="trace" d="M232 560 H170 L130 520"/><path class="trace" d="M792 560 H854 L894 520"/>
-  </g>
-  <g fill="#0d1117" stroke="url(#neon)" stroke-width="8" filter="url(#softglow)">
-    <circle class="node n1" cx="372" cy="230" r="14"/><circle class="node n2" cx="652" cy="230" r="14"/><circle class="node n3" cx="512" cy="196" r="14"/>
-    <circle class="node n4" cx="392" cy="780" r="14"/><circle class="node n5" cx="632" cy="780" r="14"/><circle class="node n6" cx="512" cy="824" r="14"/>
-    <circle class="node n7" cx="128" cy="518" r="13"/><circle class="node n8" cx="896" cy="518" r="13"/>
-  </g>
-  <path d="M318 368 Q346 340 404 340 H620 Q678 340 706 368 Q742 404 778 520 Q808 618 806 666 Q802 724 746 730 Q700 734 670 690 L634 640 H390 L354 690 Q324 734 278 730 Q222 724 218 666 Q216 618 246 520 Q282 404 318 368 Z"
-        fill="url(#body)" stroke="url(#neon)" stroke-width="22" stroke-linejoin="round" filter="url(#glow)"/>
-  <g stroke="#3ee8ff" stroke-width="12" stroke-linecap="round" fill="none" filter="url(#softglow)">
-    <circle cx="380" cy="490" r="50"/><path d="M380 420 V452 M380 528 V560 M310 490 H342 M418 490 H450"/>
-  </g>
-  <circle class="blink" cx="380" cy="490" r="9" fill="#3ee8ff" filter="url(#softglow)"/>
-  <g filter="url(#softglow)">
-    <circle class="btn b1" cx="644" cy="438" r="22" fill="#58a6ff"/><circle class="btn b2" cx="696" cy="490" r="22" fill="#a371f7"/>
-    <circle class="btn b3" cx="644" cy="542" r="22" fill="#2f81f7"/><circle class="btn b4" cx="592" cy="490" r="22" fill="#d2a8ff"/>
-  </g>
-  <rect class="led" x="470" y="400" width="84" height="16" rx="8" fill="url(#neon)" filter="url(#softglow)"/>
-  <g fill="#0b1019" stroke="url(#neon)" stroke-width="9"><circle cx="452" cy="584" r="30"/><circle cx="572" cy="584" r="30"/></g>
-  <circle cx="452" cy="584" r="10" fill="#58a6ff" opacity="0.8"/><circle cx="572" cy="584" r="10" fill="#a371f7" opacity="0.8"/>
-      </g>
-    </g>
-
-    <!-- title -->
-    <g font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-weight="800" font-size="98" letter-spacing="7">
-      <text class="gl1" x="426" y="160" fill="#3ee8ff">SUNERHEGY</text>
-      <text class="gl2" x="426" y="160" fill="#ff4fd8">SUNERHEGY</text>
-      <text class="reveal" x="426" y="160" fill="url(#title)" filter="url(#titleglow)">SUNERHEGY</text>
-    </g>
-    <text class="reveal" style="animation-delay:.25s" x="430" y="222" font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="30" font-weight="600" fill="#e6edf3" letter-spacing="0.5">Don&#8217;t play. <tspan fill="url(#title)" font-weight="800">Manage your games.</tspan><tspan class="cursor" fill="#3ee8ff"> &#9612;</tspan></text>
-    <g class="chip" style="animation-delay:0.60s"><rect x="432" y="262" width="163" height="32" rx="16" fill="#3ee8ff" fill-opacity="0.10" stroke="#3ee8ff" stroke-opacity="0.65" stroke-width="1.5"/><text x="514" y="283" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="#3ee8ff">GAME AUTOMATION</text></g><g class="chip" style="animation-delay:0.75s"><rect x="607.0" y="262" width="163" height="32" rx="16" fill="#58a6ff" fill-opacity="0.10" stroke="#58a6ff" stroke-opacity="0.65" stroke-width="1.5"/><text x="688" y="283" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="#58a6ff">COMPUTER VISION</text></g><g class="chip" style="animation-delay:0.90s"><rect x="782.0" y="262" width="88" height="32" rx="16" fill="#a371f7" fill-opacity="0.10" stroke="#a371f7" stroke-opacity="0.65" stroke-width="1.5"/><text x="826" y="283" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="#a371f7">AI BOTS</text></g><g class="chip" style="animation-delay:1.05s"><rect x="881.8" y="262" width="163" height="32" rx="16" fill="#d2a8ff" fill-opacity="0.10" stroke="#d2a8ff" stroke-opacity="0.65" stroke-width="1.5"/><text x="963" y="283" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="#d2a8ff">100% VIBE CODED</text></g>
-
-    <rect class="scan" x="0" y="0" width="1200" height="90" fill="url(#scan)"/>
-  </g>
-  <rect x="1" y="1" width="1198" height="418" rx="21" fill="none" stroke="url(#title)" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x=".5" y=".5" width="999" height="239" rx="16" fill="#19191b" stroke="#ededed" stroke-opacity=".08"/>
+  <text class="mono in" x="40" y="56" font-size="13" fill="#85858b">github.com/Sunerhegy</text>
+  <g class="in" style="animation-delay:.08s"><circle cx="778.2" cy="51.5" r="7.0" fill="#141415" stroke="#ededed" stroke-opacity=".1"/><circle cx="778.2" cy="51.5" r="4.5" fill="#333336"/></g>
+  <text class="mono in" style="animation-delay:.08s" x="960" y="56" text-anchor="end" font-size="13" fill="#a1a1a6">0 public repositories</text>
+  <text class="in" style="animation-delay:.15s" x="38" y="118" font-size="48" font-weight="500" fill="#ededed">Sunerhegy</text>
+  <text class="in" style="animation-delay:.3s" x="40" y="152" font-size="18" fill="#a1a1a6">Don't play. Manage your games.</text>
+  <line class="draw" x1="40" y1="196" x2="960" y2="196" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.25s" x1="40" y1="192" x2="40" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.30s" x1="132" y1="192" x2="132" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.35s" x1="224" y1="192" x2="224" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.40s" x1="316" y1="192" x2="316" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.45s" x1="408" y1="192" x2="408" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.50s" x1="500" y1="192" x2="500" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.55s" x1="592" y1="192" x2="592" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.60s" x1="684" y1="192" x2="684" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.65s" x1="776" y1="192" x2="776" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.70s" x1="868" y1="192" x2="868" y2="200" stroke="#333336" stroke-width="1.5"/><line class="in" style="animation-delay:0.75s" x1="960" y1="192" x2="960" y2="200" stroke="#333336" stroke-width="1.5"/>
+  
+  <circle class="run" r="2.5" fill="#6fb9e2" opacity="0"><animateMotion dur="9s" begin="1.6s" repeatCount="indefinite" path="M40,196 L960,196"/><animate attributeName="opacity" dur="9s" begin="1.6s" repeatCount="indefinite" values="0;.9;.9;0" keyTimes="0;.08;.9;1"/></circle>
 </svg>

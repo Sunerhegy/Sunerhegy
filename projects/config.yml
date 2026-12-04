@@ -1,0 +1,15 @@
+# Profile settings. Projects are NOT listed here: only repositories that are public on GitHub appear,
+# with the details from their own .sunerhegy/project.yml (name, tagline, highlights, tech, category, status, order).
+# This file only names the categories in the order they are shown. Unknown categories are added at the end.
+
+categories:
+  - id: game-automation
+    title: Game automation
+  - id: tools
+    title: Tools and automation
+  - id: ai
+    title: AI and data
+  - id: web
+    title: Web and apps
+  - id: other
+    title: More projects

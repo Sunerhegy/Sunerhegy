@@ -207,28 +207,16 @@ def hero_svg(c: dict, projects: list[dict]) -> str:
         facts.append(f"updated {ago(pushed)}")
     line = "  ·  ".join(facts)
     rose = ""
-    png = ASSETS / "rose.png"
-    if png.exists():
-        data = base64.b64encode(png.read_bytes()).decode()
-        rw = 244                                   # rose width in the header, height follows the image
-        raw = png.read_bytes()
-        iw, ih = int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")  # PNG header, no Pillow needed
-        rh = rw * ih / iw
-        rx, ry = W - rw - 22, (H - rh) / 2 + 2
-        bx, by = rx + rw * 0.47, ry + rh * 0.42  # bloom centre: the reveal opens from here
-        rose = f"""<defs>
-    <image id="rose" href="data:image/png;base64,{data}" x="{rx:.0f}" y="{ry:.0f}" width="{rw}" height="{rh:.0f}"/>
-    <radialGradient id="bloomfade"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <mask id="bloom"><circle class="bloom" cx="{bx:.0f}" cy="{by:.0f}" r="{rw * .75:.0f}" fill="url(#bloomfade)">
-      <animate attributeName="r" from="0" to="{rw * .75:.0f}" dur="2.4s" begin=".2s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></circle></mask>
-    <mask id="petals" style="mask-type:alpha"><use href="#rose"/></mask>
-    <linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  </defs>
-  <g mask="url(#bloom)"><use href="#rose"/></g>
-  <g mask="url(#petals)"><rect class="run" x="{rx - 90:.0f}" y="{ry:.0f}" width="90" height="{rh:.0f}" fill="url(#sheen)" transform="skewX(-18)" opacity="0">
-    <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;{rw + 220},0;{rw + 220},0" keyTimes="0;.35;1" dur="9s" begin="3s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.3;.35;1" dur="9s" begin="3s" repeatCount="indefinite"/></rect></g>"""
+    sprite = ASSETS / "rose-sprite.webp"                   # made by tools/rose.py: 24 frames side by side
+    if sprite.exists():
+        data = base64.b64encode(sprite.read_bytes()).decode()
+        frames, rw = 24, 262                                # frame count, rose size in the header
+        rx, ry = W - rw - 10, (H - rw) / 2
+        rose = f"""<defs><clipPath id="rosebox"><rect x="{rx:.0f}" y="{ry:.0f}" width="{rw}" height="{rw}"/></clipPath></defs>
+  <style>.sprite {{ animation: play 2.6s steps({frames}) infinite; }} @keyframes play {{ to {{ transform: translateX(-{frames * rw}px); }} }}
+    .rosein {{ opacity: 0; animation: in 1.6s {EASE} .2s forwards; }}
+    @media (prefers-reduced-motion: reduce) {{ .sprite {{ animation: none; }} .rosein {{ animation: none; opacity: 1; }} }}</style>
+  <g class="rosein" clip-path="url(#rosebox)"><image class="sprite" href="data:image/webp;base64,{data}" x="{rx:.0f}" y="{ry:.0f}" width="{frames * rw}" height="{rw}"/></g>"""
     body = f"""  {rose}
   <text class="mono in" x="{x0}" y="58" font-size="16" fill="{c['muted']}">github.com/{USER}</text>
   <text class="in" style="animation-delay:.15s" x="{x0 - 3}" y="128" font-size="60" font-weight="500" fill="{c['text']}">{USER}</text>
@@ -316,7 +304,7 @@ def main() -> None:
     for old in CARDS.glob("*.svg"):
         if old.stem.removesuffix("-light") not in keep:
             old.unlink()
-    write_both("hero", lambda c: hero_svg(c, projects))
+    write_both("hero", lambda c: hero_svg(THEMES["dark"], projects))  # dark card in both themes, the rose needs it
 
     parts = []
     if projects:

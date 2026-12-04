@@ -6,7 +6,7 @@
 <!-- LINKS:START -->
 <!-- LINKS:END -->
 
-I build automation for games and the tools around it. Every project here is 100% vibe coded: I design, direct and test, the AI writes the code. Projects show up once their repository is public.
+I build automation for games and the tools around it. Every project here is 100% vibe coded: I design, direct and test, the AI writes the code.
 
 <!-- PROJECTS:START -->
 ## Projects
@@ -17,6 +17,8 @@ I build automation for games and the tools around it. Every project here is 100%
   <img src="./assets/cards/bot-control-center-light.svg" alt="Bot Control Center" width="100%" />
 </picture>
 </a>
+
+<a href="https://github.com/Sunerhegy/bot-control-center"><img src="https://raw.githubusercontent.com/Sunerhegy/bot-control-center/HEAD/.sunerhegy/showcase.png" alt="Bot Control Center screenshot" width="100%" /></a>
 
 <sub>Built with TypeScript · React · Electron · Node.js · Python</sub>
 <!-- PROJECTS:END -->

@@ -300,6 +300,11 @@ def main() -> None:
                 write_both(f"cards/{p['slug']}", lambda c, p=p, idx=index: card_svg(c, p, idx))
                 index += 1
                 parts.append(f'<a href="{p["url"]}">\n' + picture(f"cards/{p['slug']}", p.get("name", "")) + "\n</a>\n")
+                # real product screenshot from the project repo (project.yml: showcase: .sunerhegy/showcase.png)
+                shot = str(p.get("showcase") or "").strip().removeprefix("./")
+                if re.fullmatch(r"[\w.-]+(/[\w.-]+)*\.(png|jpe?g|webp|gif)", shot) and ".." not in shot:
+                    parts.append(f'<a href="{p["url"]}"><img src="https://raw.githubusercontent.com/{USER}/{p["repo"]}/HEAD/{shot}" '
+                                 f'alt="{escape(p.get("name", ""))} screenshot" width="100%" /></a>\n')
         tech = []
         for p in projects:
             for t in [p.get("language"), *(p.get("tech") or [])]:

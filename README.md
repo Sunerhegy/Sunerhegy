@@ -32,6 +32,20 @@ I build automation for games and the tools around it. Every project here is 100%
 <sub>Built with TypeScript · React · Electron · Node.js · Python · OpenCV · Windows</sub>
 <!-- PROJECTS:END -->
 
+<!-- HOW:START -->
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/how-it-works.svg" />
+  <img src="./assets/how-it-works-light.svg" alt="How the bots work: bots report to the hub, the app controls them, a watchdog supervises, the vault stores everything" width="100%" />
+</picture>
+
+- **Bots** watch the game, read it and decide. Each one sends its state, live image and logs to the hub over WebSocket.
+- **The app** starts, stops and configures every bot from one window. It knows no game: each bot describes itself in its own YAML files.
+- **The watchdog** checks heartbeats and logs. A local Ollama model escalates in four steps: retry, restart, push alert, hand over to a human.
+- **The vault** is a plain folder that Obsidian can open, with each bot's settings, accounts and logs. No cloud, no account.
+<!-- HOW:END -->
+
 <!-- ACTIVITY:START -->
 ## Recent activity
 

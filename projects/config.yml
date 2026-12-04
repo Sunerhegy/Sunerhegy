@@ -13,3 +13,7 @@ categories:
     title: Web and apps
   - id: other
     title: More projects
+
+# Profile links, shown as one quiet monospace row under the header. Only real accounts that exist.
+# Example:  - { label: instagram, url: "https://instagram.com/…" }
+links: []

@@ -1,4 +1,4 @@
-name: Profile header and project cards
+name: Living profile
 
 on:
   schedule:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    name: Rebuild header and project cards
+    name: Rebuild header, cards, activity and board
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,7 +31,7 @@ jobs:
 
       - run: pip install pyyaml==6.0.3
 
-      - name: Build header, cards and README section
+      - name: Build from live GitHub data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/build_projects.py
@@ -40,8 +40,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A README.md assets/hero.svg assets/cards
+          git add -A README.md assets
           git diff --cached --quiet && exit 0
-          git commit -m "chore: rebuild profile header and project cards"
+          git commit -m "chore: rebuild living profile"
           git pull --rebase origin main
           git push

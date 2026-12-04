@@ -194,7 +194,7 @@ def frame(c: dict, W: int, H: int, body: str, label: str) -> str:
 
 # --------------------------------------------------------------------------- header
 def hero_svg(c: dict, projects: list[dict]) -> str:
-    """Name, motto and one quiet line of live data on the left; the black rose (tools/rose.py) blooms on the right."""
+    """Name, motto and one quiet line of live data on the left; the black rose (tools/rose.py) grows and blooms on the right."""
     W, H = 800, 270
     x0 = 36
     n = len(projects)
@@ -207,16 +207,28 @@ def hero_svg(c: dict, projects: list[dict]) -> str:
         facts.append(f"updated {ago(pushed)}")
     line = "  ·  ".join(facts)
     rose = ""
-    sprite = ASSETS / "rose-sprite.webp"                   # made by tools/rose.py: 24 frames side by side
-    if sprite.exists():
-        data = base64.b64encode(sprite.read_bytes()).decode()
-        frames, rw = 24, 262                                # frame count, rose size in the header
+    grow, loop = ASSETS / "rose-grow.webp", ASSETS / "rose-loop.webp"   # made by tools/rose.py
+    if grow.exists() and loop.exists():
+        g64 = base64.b64encode(grow.read_bytes()).decode()
+        l64 = base64.b64encode(loop.read_bytes()).decode()
+        rw = 262                                            # rose size in the header
+        gn, cols, ln = 48, 8, 24                            # growth frames, columns of the growth sheet, loop frames
+        rows = -(-gn // cols)
+        gs = 6.0                                            # seconds from the ground to full bloom, played once
         rx, ry = W - rw - 10, (H - rw) / 2
         rose = f"""<defs><clipPath id="rosebox"><rect x="{rx:.0f}" y="{ry:.0f}" width="{rw}" height="{rw}"/></clipPath></defs>
-  <style>.sprite {{ animation: play 2.6s steps({frames}) infinite; }} @keyframes play {{ to {{ transform: translateX(-{frames * rw}px); }} }}
-    .rosein {{ opacity: 0; animation: in 1.6s {EASE} .2s forwards; }}
-    @media (prefers-reduced-motion: reduce) {{ .sprite {{ animation: none; }} .rosein {{ animation: none; opacity: 1; }} }}</style>
-  <g class="rosein" clip-path="url(#rosebox)"><image class="sprite" href="data:image/webp;base64,{data}" x="{rx:.0f}" y="{ry:.0f}" width="{frames * rw}" height="{rw}"/></g>"""
+  <style>
+    .rgy {{ animation: rgy {gs}s steps({rows}) forwards; }} @keyframes rgy {{ to {{ transform: translateY(-{rows * rw}px); }} }}
+    .rgx {{ animation: rgx {gs / rows}s steps({cols}) {rows} forwards; }} @keyframes rgx {{ to {{ transform: translateX(-{cols * rw}px); }} }}
+    .rgrow {{ animation: rhide .01s linear {gs}s forwards; }} @keyframes rhide {{ to {{ opacity: 0; }} }}
+    .rloop {{ opacity: 0; animation: rshow .01s linear {gs}s forwards; }} @keyframes rshow {{ to {{ opacity: 1; }} }}
+    .rplay {{ animation: rplay {ln / 10}s steps({ln}) {gs}s infinite; }} @keyframes rplay {{ to {{ transform: translateX(-{ln * rw}px); }} }}
+    @media (prefers-reduced-motion: reduce) {{ .rgrow {{ display: none; }} .rloop {{ opacity: 1; animation: none; }} .rplay {{ animation: none; }} }}
+  </style>
+  <g clip-path="url(#rosebox)">
+    <g class="rgrow"><g class="rgy"><image class="rgx" href="data:image/webp;base64,{g64}" x="{rx:.0f}" y="{ry:.0f}" width="{cols * rw}" height="{rows * rw}"/></g></g>
+    <g class="rloop"><image class="rplay" href="data:image/webp;base64,{l64}" x="{rx:.0f}" y="{ry:.0f}" width="{ln * rw}" height="{rw}"/></g>
+  </g>"""
     body = f"""  {rose}
   <text class="mono in" x="{x0}" y="58" font-size="16" fill="{c['muted']}">github.com/{USER}</text>
   <text class="in" style="animation-delay:.15s" x="{x0 - 3}" y="128" font-size="60" font-weight="500" fill="{c['text']}">{USER}</text>

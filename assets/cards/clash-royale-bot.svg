@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="148" viewBox="0 0 800 148" role="img" aria-label="Card Arena Bot">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="148" viewBox="0 0 800 148" role="img" aria-label="Clash Royale Bot">
   <style>
   text { font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif; }
   .mono { font-family: 'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace; }
@@ -16,9 +16,9 @@
   </style>
   <rect x=".5" y=".5" width="799" height="147" rx="16" fill="#19191b" stroke="#ededed" stroke-opacity=".08"/>
   <g class="in" style="animation-delay:0.20s"><circle cx="42.0" cy="44.0" r="9.0" fill="#141415" stroke="#ededed" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.70s" cx="42.0" cy="44.0" r="6.0" fill="#7cc59a"/></g>
-  <text class="in" style="animation-delay:0.20s" x="66" y="53" font-size="25" font-weight="500" fill="#ededed">Card Arena Bot</text>
+  <text class="in" style="animation-delay:0.20s" x="66" y="53" font-size="25" font-weight="500" fill="#ededed">Clash Royale Bot</text>
   <text class="mono in" style="animation-delay:0.20s" x="768" y="51" text-anchor="end" font-size="15" fill="#85858b">active</text>
-  <text class="in" style="animation-delay:0.28s" x="32" y="92" font-size="19" fill="#a1a1a6">Plays a real-time card battler – ladder or merge mode per account.</text>
+  <text class="in" style="animation-delay:0.28s" x="32" y="92" font-size="19" fill="#a1a1a6">Plays Clash Royale ladder and Merge Tactics – one mode per…</text>
   <text class="mono in" style="animation-delay:0.34s" x="32" y="126" font-size="15" fill="#85858b">Python · ★ 0 · updated just now</text>
   <text class="mono in" style="animation-delay:0.34s" x="768" y="126" text-anchor="end" font-size="15" fill="#6fb9e2">v2.0.0</text>
 </svg>

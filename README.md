@@ -38,10 +38,10 @@ I build automation for games and the tools around it. Every project here is 100%
 </picture>
 </a>
 
-<a href="https://github.com/Sunerhegy/card-arena-bot">
+<a href="https://github.com/Sunerhegy/clash-royale-bot">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/cards/card-arena-bot.svg" />
-  <img src="./assets/cards/card-arena-bot-light.svg" alt="Card Arena Bot" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/cards/clash-royale-bot.svg" />
+  <img src="./assets/cards/clash-royale-bot-light.svg" alt="Clash Royale Bot" width="100%" />
 </picture>
 </a>
 
@@ -60,7 +60,7 @@ I build automation for games and the tools around it. Every project here is 100%
 <!-- ACTIVITY:START -->
 ## Recent activity
 
-- [Card Arena Bot v2.0.0](https://github.com/Sunerhegy/card-arena-bot/releases/tag/v2.0.0) released <sub>2026-12-05</sub>
+- [Clash Royale Bot v2.0.0](https://github.com/Sunerhegy/clash-royale-bot/releases/tag/v2.0.0) released <sub>2026-12-05</sub>
 - [ShellShock Live Bot v1.0.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
 - [Bot Control Center v1.0.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
 <!-- ACTIVITY:END -->

@@ -62,6 +62,7 @@ I build automation for games and the tools around it. Every project here is 100%
 
 - 1 commit to [Clash Royale Bot](https://github.com/Sunerhegy/clash-royale-bot) <sub>2026-12-05</sub>
 - [Clash Royale Bot v2.0.0](https://github.com/Sunerhegy/clash-royale-bot/releases/tag/v2.0.0) released <sub>2026-12-05</sub>
+- 1 commit to [Bot Control Center](https://github.com/Sunerhegy/bot-control-center) <sub>2026-12-04</sub>
 - [ShellShock Live Bot v1.0.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
 - [Bot Control Center v1.0.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
 <!-- ACTIVITY:END -->

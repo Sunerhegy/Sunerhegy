@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="270" viewBox="0 0 800 270" role="img" aria-label="Sunerhegy – 3 public repos  ·  3 releases  ·  updated 1 d ago – 100% vibe coded">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="270" viewBox="0 0 800 270" role="img" aria-label="Sunerhegy – 3 public repos  ·  3 releases  ·  updated 2 d ago – 100% vibe coded">
   <style>
   text { font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif; }
   .mono { font-family: 'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace; }
@@ -33,5 +33,5 @@
   <text class="in" style="animation-delay:.3s" x="36" y="166" font-size="23" fill="#a1a1a6">Don't play. Manage your games.</text>
   <text class="mono in" style="animation-delay:.45s" x="36" y="196" font-size="17" fill="#6fb9e2">100% vibe coded</text>
   <g class="in" style="animation-delay:.6s"><circle cx="42.0" cy="228.0" r="7.5" fill="#141415" stroke="#ededed" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:1.00s" cx="42.0" cy="228.0" r="4.5" fill="#7cc59a"/></g>
-  <text class="mono in" style="animation-delay:.6s" x="60" y="233" font-size="15" fill="#85858b">3 public repos  ·  3 releases  ·  updated 1 d ago</text>
+  <text class="mono in" style="animation-delay:.6s" x="60" y="233" font-size="15" fill="#85858b">3 public repos  ·  3 releases  ·  updated 2 d ago</text>
 </svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="148" viewBox="0 0 800 148" role="img" aria-label="Clash of Clans Bot">
+  <style>
+  text { font-family: 'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Inter,'Helvetica Neue',Arial,sans-serif; }
+  .mono { font-family: 'Cascadia Code','SF Mono',Consolas,Menlo,'Liberation Mono',monospace; }
+  .in { opacity: 0; animation: in .7s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .lamp { opacity: 0; animation: lamp .6s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .draw { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes lamp { 0% { opacity: 0; } 60% { opacity: 1; } 75% { opacity: .55; } 100% { opacity: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .in, .lamp { animation: none; opacity: 1; }
+    .draw { animation: none; stroke-dashoffset: 0; }
+    .run { display: none; }
+  }
+  </style>
+  <rect x=".5" y=".5" width="799" height="147" rx="16" fill="#ffffff" stroke="#19191b" stroke-opacity=".1"/>
+  <g class="in" style="animation-delay:0.40s"><circle cx="42.0" cy="44.0" r="9.0" fill="#f1f1f2" stroke="#19191b" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.90s" cx="42.0" cy="44.0" r="6.0" fill="#2f9461"/></g>
+  <text class="in" style="animation-delay:0.40s" x="66" y="53" font-size="25" font-weight="500" fill="#19191b">Clash of Clans Bot</text>
+  <text class="mono in" style="animation-delay:0.40s" x="768" y="51" text-anchor="end" font-size="15" fill="#6b6b72">active</text>
+  <text class="in" style="animation-delay:0.48s" x="32" y="92" font-size="19" fill="#4b4b50">Keeps the builders busy and farms loot in Clash of Clans – never…</text>
+  <text class="mono in" style="animation-delay:0.54s" x="32" y="126" font-size="15" fill="#6b6b72">Python · ★ 0 · updated just now</text>
+  <text class="mono in" style="animation-delay:0.54s" x="768" y="126" text-anchor="end" font-size="15" fill="#2f86bf">v1.0.0</text>
+</svg>

@@ -38,6 +38,13 @@ I build automation for games and the tools around it. Every project here is 100%
 </picture>
 </a>
 
+<a href="https://github.com/Sunerhegy/wwe-supercard-bot">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/cards/wwe-supercard-bot.svg" />
+  <img src="./assets/cards/wwe-supercard-bot-light.svg" alt="WWE SuperCard Bot" width="100%" />
+</picture>
+</a>
+
 <a href="https://github.com/Sunerhegy/clash-royale-bot">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/cards/clash-royale-bot.svg" />
@@ -45,7 +52,14 @@ I build automation for games and the tools around it. Every project here is 100%
 </picture>
 </a>
 
-<sub>Built with TypeScript · React · Electron · Node.js · Python · OpenCV · Windows · PyTorch</sub>
+<a href="https://github.com/Sunerhegy/clash-of-clans-bot">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/cards/clash-of-clans-bot.svg" />
+  <img src="./assets/cards/clash-of-clans-bot-light.svg" alt="Clash of Clans Bot" width="100%" />
+</picture>
+</a>
+
+<sub>Built with TypeScript · React · Electron · Node.js · Python · OpenCV · Windows · onnxruntime · PyTorch</sub>
 <!-- PROJECTS:END -->
 
 ## Contributions
@@ -60,9 +74,12 @@ I build automation for games and the tools around it. Every project here is 100%
 <!-- ACTIVITY:START -->
 ## Recent activity
 
+- [Bot Control Center v1.1.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.1.0) released <sub>2026-12-11</sub>
+- [WWE SuperCard Bot v2.0.0](https://github.com/Sunerhegy/wwe-supercard-bot/releases/tag/v2.0.0) released <sub>2026-12-11</sub>
+- [Clash of Clans Bot v1.0.0](https://github.com/Sunerhegy/clash-of-clans-bot/releases/tag/v1.0.0) released <sub>2026-12-11</sub>
+- 1 commit to [Bot Control Center](https://github.com/Sunerhegy/bot-control-center) <sub>2026-12-11</sub>
 - 1 commit to [Clash Royale Bot](https://github.com/Sunerhegy/clash-royale-bot) <sub>2026-12-05</sub>
 - [Clash Royale Bot v2.0.0](https://github.com/Sunerhegy/clash-royale-bot/releases/tag/v2.0.0) released <sub>2026-12-05</sub>
 - 1 commit to [Bot Control Center](https://github.com/Sunerhegy/bot-control-center) <sub>2026-12-04</sub>
 - [ShellShock Live Bot v1.0.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
-- [Bot Control Center v1.0.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.0.0) released <sub>2026-12-04</sub>
 <!-- ACTIVITY:END -->

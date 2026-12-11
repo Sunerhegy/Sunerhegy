@@ -15,10 +15,10 @@
   }
   </style>
   <rect x=".5" y=".5" width="799" height="147" rx="16" fill="#ffffff" stroke="#19191b" stroke-opacity=".1"/>
-  <g class="in" style="animation-delay:0.20s"><circle cx="42.0" cy="44.0" r="9.0" fill="#f1f1f2" stroke="#19191b" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.70s" cx="42.0" cy="44.0" r="6.0" fill="#2f9461"/></g>
-  <text class="in" style="animation-delay:0.20s" x="66" y="53" font-size="25" font-weight="500" fill="#19191b">Clash Royale Bot</text>
-  <text class="mono in" style="animation-delay:0.20s" x="768" y="51" text-anchor="end" font-size="15" fill="#6b6b72">active</text>
-  <text class="in" style="animation-delay:0.28s" x="32" y="92" font-size="19" fill="#4b4b50">Plays Clash Royale ladder and Merge Tactics – one mode per…</text>
-  <text class="mono in" style="animation-delay:0.34s" x="32" y="126" font-size="15" fill="#6b6b72">Python · ★ 1 · updated 5 d ago</text>
-  <text class="mono in" style="animation-delay:0.34s" x="768" y="126" text-anchor="end" font-size="15" fill="#2f86bf">v2.0.0</text>
+  <g class="in" style="animation-delay:0.30s"><circle cx="42.0" cy="44.0" r="9.0" fill="#f1f1f2" stroke="#19191b" stroke-opacity=".1"/><circle class="lamp" style="animation-delay:0.80s" cx="42.0" cy="44.0" r="6.0" fill="#2f9461"/></g>
+  <text class="in" style="animation-delay:0.30s" x="66" y="53" font-size="25" font-weight="500" fill="#19191b">Clash Royale Bot</text>
+  <text class="mono in" style="animation-delay:0.30s" x="768" y="51" text-anchor="end" font-size="15" fill="#6b6b72">active</text>
+  <text class="in" style="animation-delay:0.38s" x="32" y="92" font-size="19" fill="#4b4b50">Plays Clash Royale ladder and Merge Tactics – one mode per…</text>
+  <text class="mono in" style="animation-delay:0.44s" x="32" y="126" font-size="15" fill="#6b6b72">Python · ★ 1 · updated 6 d ago</text>
+  <text class="mono in" style="animation-delay:0.44s" x="768" y="126" text-anchor="end" font-size="15" fill="#2f86bf">v2.0.0</text>
 </svg>

@@ -48,11 +48,13 @@ ICONS = {  # 24 x 24 line icons (lucide style), drawn at the given origin
 def arch_svg(c: dict, bots: list[dict], lang: str = "en") -> str:
     t = TEXT[lang]
     W = 1000
-    bots = bots[:3] + [{"name": t["own"], "sub": t["own1"], "target": "both", "own": True}]
+    bots = bots[:6] + [{"name": t["own"], "sub": t["own1"], "target": "both", "own": True}]
     n = len(bots)
-    bh, gap = 64, 18
-    cy = 262                                    # vertical middle of the control center
-    by0 = cy - (n * bh + (n - 1) * gap) / 2
+    bh, gap = 64, (18 if n <= 4 else 14)
+    column = n * bh + (n - 1) * gap
+    # vertical middle of the control center; the bot column always starts below the watchdog
+    cy = max(262, 180 + column / 2)
+    by0 = cy - column / 2
     H = int(max(by0 + n * (bh + gap), 360) + 24)
     parts, css = [], []
 

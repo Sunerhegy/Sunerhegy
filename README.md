@@ -74,12 +74,12 @@ I build automation for games and the tools around it. Every project here is 100%
 <!-- ACTIVITY:START -->
 ## Recent activity
 
+- [ShellShock Live Bot v1.4.1](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.4.1) released <sub>2026-12-15</sub>
+- [Bot Control Center v1.4.1](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.4.1) released <sub>2026-12-15</sub>
+- [Bot Control Center v1.4.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.4.0) released <sub>2026-12-15</sub>
+- [ShellShock Live Bot v1.4.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.4.0) released <sub>2026-12-15</sub>
 - 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-13</sub>
 - 1 commit to [Bot Control Center](https://github.com/Sunerhegy/bot-control-center) <sub>2026-12-12</sub>
 - [Bot Control Center v1.2.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.2.0) released <sub>2026-12-12</sub>
 - 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-12</sub>
-- [ShellShock Live Bot v1.1.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.1.0) released <sub>2026-12-12</sub>
-- [Bot Control Center v1.1.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.1.0) released <sub>2026-12-11</sub>
-- [WWE SuperCard Bot v2.0.0](https://github.com/Sunerhegy/wwe-supercard-bot/releases/tag/v2.0.0) released <sub>2026-12-11</sub>
-- [Clash of Clans Bot v1.0.0](https://github.com/Sunerhegy/clash-of-clans-bot/releases/tag/v1.0.0) released <sub>2026-12-11</sub>
 <!-- ACTIVITY:END -->

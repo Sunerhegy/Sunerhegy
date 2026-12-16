@@ -74,6 +74,7 @@ I build automation for games and the tools around it. Every project here is 100%
 <!-- ACTIVITY:START -->
 ## Recent activity
 
+- 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-15</sub>
 - [ShellShock Live Bot v1.4.1](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.4.1) released <sub>2026-12-15</sub>
 - [Bot Control Center v1.4.1](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.4.1) released <sub>2026-12-15</sub>
 - [Bot Control Center v1.4.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.4.0) released <sub>2026-12-15</sub>
@@ -81,5 +82,4 @@ I build automation for games and the tools around it. Every project here is 100%
 - 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-13</sub>
 - 1 commit to [Bot Control Center](https://github.com/Sunerhegy/bot-control-center) <sub>2026-12-12</sub>
 - [Bot Control Center v1.2.0](https://github.com/Sunerhegy/bot-control-center/releases/tag/v1.2.0) released <sub>2026-12-12</sub>
-- 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-12</sub>
 <!-- ACTIVITY:END -->

@@ -74,6 +74,7 @@ I build automation for games and the tools around it. Every project here is 100%
 <!-- ACTIVITY:START -->
 ## Recent activity
 
+- 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-31</sub>
 - [ShellShock Live Bot v1.7.1](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.7.1) released <sub>2026-12-19</sub>
 - [ShellShock Live Bot v1.7.0](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.7.0) released <sub>2026-12-19</sub>
 - 1 commit to [ShellShock Live Bot](https://github.com/Sunerhegy/shellshock-live-bot) <sub>2026-12-18</sub>
@@ -81,5 +82,4 @@ I build automation for games and the tools around it. Every project here is 100%
 - 1 commit to [Clash of Clans Bot](https://github.com/Sunerhegy/clash-of-clans-bot) <sub>2026-12-17</sub>
 - 1 commit to [Clash Royale Bot](https://github.com/Sunerhegy/clash-royale-bot) <sub>2026-12-17</sub>
 - [ShellShock Live Bot v1.6.1](https://github.com/Sunerhegy/shellshock-live-bot/releases/tag/v1.6.1) released <sub>2026-12-17</sub>
-- [Clash of Clans Bot v1.1.0](https://github.com/Sunerhegy/clash-of-clans-bot/releases/tag/v1.1.0) released <sub>2026-12-17</sub>
 <!-- ACTIVITY:END -->
